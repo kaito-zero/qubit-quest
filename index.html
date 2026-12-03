@@ -262,6 +262,8 @@ button { font: inherit; color: inherit; }
 .qkey { margin: 0; font-size: 13.5px; color: var(--muted); }
 .qkey .q1 { color: var(--one); font-weight: 600; }
 .qkey .q0 { color: var(--zero); font-weight: 600; }
+.qkey .q2, .a4 .q2 { color: var(--good); font-weight: 600; }
+.amp4.n3 .a4 { grid-template-columns: 4.2em minmax(0, 1fr) 5.2em; }
 .kron { margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 380px) {
@@ -386,7 +388,7 @@ footer p { margin: 0; }
     </div>
     <div class="journey panel">
       <h2>Daily 1부터 Daily 30까지</h2>
-      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 11부터는 준비되는 대로 추가돼요.</p>
+      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 12부터는 준비되는 대로 추가돼요.</p>
       <div id="weeks"></div>
     </div>
   </section>
@@ -668,6 +670,9 @@ footer p { margin: 0; }
           <button type="button" class="btn" id="g2C10" data-g2="C10" hidden>CNOT 1→0</button>
           <button type="button" class="btn" id="g2CZ" data-g2="CZ" hidden>CZ</button>
           <button type="button" class="btn" id="g2SW" data-g2="SW" hidden>SWAP</button>
+          <button type="button" class="btn" id="g2C02" data-g2="C02" hidden>CNOT 0→2</button>
+          <button type="button" class="btn" id="g2C12" data-g2="C12" hidden>CNOT 1→2</button>
+          <button type="button" class="btn" id="g2M0" data-g2="M0" hidden>0번만 측정</button>
         </div>
         <div class="gates">
           <button type="button" class="btn small" id="g2Undo">되돌리기</button>
@@ -722,7 +727,7 @@ footer p { margin: 0; }
 
   </main>
 
-  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 10까지 만들어져 있어요.</p></footer>
+  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 11까지 만들어져 있어요.</p></footer>
 </div>
 
 <script>
@@ -732,8 +737,8 @@ footer p { margin: 0; }
   const hide = (el, off) => { if (off) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); };
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const SQ = Math.SQRT1_2, RAD = Math.PI / 180;
-  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1' };
-  const BUILT = 10;
+  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1' };
+  const BUILT = 11;
   const CX = 150, CY = 128, R = 88;
 
   const tidy = v => {
@@ -1157,15 +1162,18 @@ footer p { margin: 0; }
   const run8 = seq => seq.reduce(gate8, [1, 0, 0, 0]);
   const same4 = (a, b) => a.every((x, k) => Math.abs(x - b[k]) < 1e-9);
   const LAB4 = ['00', '01', '10', '11'];
-  const G2NAME = { X0: 'X(0번)', X1: 'X(1번)', H0: 'H(0번)', H1: 'H(1번)', C01: 'CNOT(0→1)', C10: 'CNOT(1→0)', CZ: 'CZ', SW: 'SWAP' };
-  const G2CODE = { X0: 'qc.x(0)', X1: 'qc.x(1)', H0: 'qc.h(0)', H1: 'qc.h(1)', C01: 'qc.cx(0, 1)', C10: 'qc.cx(1, 0)', CZ: 'qc.cz(0, 1)', SW: 'qc.swap(0, 1)' };
+  const G2NAME = { X0: 'X(0번)', X1: 'X(1번)', H0: 'H(0번)', H1: 'H(1번)', C01: 'CNOT(0→1)', C10: 'CNOT(1→0)', CZ: 'CZ', SW: 'SWAP', C02: 'CNOT(0→2)', C12: 'CNOT(1→2)', M0: '0번 측정' };
+  const G2CODE = { X0: 'qc.x(0)', X1: 'qc.x(1)', H0: 'qc.h(0)', H1: 'qc.h(1)', C01: 'qc.cx(0, 1)', C10: 'qc.cx(1, 0)', CZ: 'qc.cz(0, 1)', SW: 'qc.swap(0, 1)', C02: 'qc.cx(0, 2)', C12: 'qc.cx(1, 2)' };
   const G2ALL = Object.keys(G2NAME);
+  const labN = (k, n) => k.toString(2).padStart(n, '0');
+  const isM = g => /^M0:[01]$/.test(g);
+  const gName = g => (isM(g) ? `0번 측정(${g[3]})` : G2NAME[g]);
   function ket8(v) {
-    const parts = v.map((x, k) => [x, k]).filter(([x]) => Math.abs(x) > 1e-9);
+    const parts = v.map((x, k) => [x, k]).filter(([x]) => Math.abs(x) > 1e-9), n = Math.round(Math.log2(v.length));
     if (!parts.length) return '0';
     return parts.map(([x, k], j) => {
       const neg = x < 0, mag = Math.abs(x), c = Math.abs(mag - 1) < 1e-9 ? '' : num(mag, 3);
-      return (j ? (neg ? ' - ' : ' + ') : (neg ? '-' : '')) + c + `|${LAB4[k]}>`;
+      return (j ? (neg ? ' - ' : ' + ') : (neg ? '-' : '')) + c + `|${labN(k, n)}>`;
     }).join('');
   }
 
@@ -1316,6 +1324,77 @@ footer p { margin: 0; }
     q1: false, q2: false, q3: false, r1: false, r2: false, r3: false,
     quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
 
+  /* ---------- Daily 11: 부분 측정과 GHZ. Real amplitudes on 2 or 3 qubits; 'M0:r' in the sequence is a measurement of qubit 0 that gave r ---------- */
+  function gateN(st, g) {
+    const N = st.length, out = st.slice();
+    if (isM(g)) {
+      const r = Number(g[3]), p = st.reduce((s0, x, k) => ((k & 1) === r ? s0 + x * x : s0), 0);
+      return st.map((x, k) => ((k & 1) === r && p > 0 ? tidy(x / Math.sqrt(p)) : 0));
+    }
+    if (g === 'CZ') return st.map((x, k) => ((k & 3) === 3 ? tidy(-x + 0) : x));
+    if (g[0] === 'C') {
+      const c = 1 << Number(g[1]), t = 1 << Number(g[2]);
+      for (let k = 0; k < N; k++) if ((k & c) && !(k & t)) { out[k] = st[k | t]; out[k | t] = st[k]; }
+      return out;
+    }
+    const m = 1 << Number(g[1]);
+    for (let k = 0; k < N; k++) {
+      if (k & m) continue;
+      const a = st[k], b = st[k | m];
+      if (g[0] === 'X') { out[k] = b; out[k | m] = a; }
+      else { out[k] = tidy(SQ * (a + b)); out[k | m] = tidy(SQ * (a - b)); }
+    }
+    return out;
+  }
+  const runN = (seq, n) => seq.reduce(gateN, Array.from({ length: 1 << n }, (_, k) => (k ? 0 : 1)));
+  const pOne = (v, q) => v.reduce((s0, x, k) => ((k >> q) & 1 ? s0 + x * x : s0), 0);
+  const sameN = (a, b) => a.length === b.length && a.every((x, k) => Math.abs(x - b[k]) < 1e-9);
+  const GHZ = [SQ, 0, 0, 0, 0, 0, 0, SQ];
+  const pct1 = x => `${tidy(Math.round(x * 1000) / 10)}%`;
+  const STAGES11 = [
+    { name: '한 큐비트만 측정',
+      intro: 'Daily 10에서는 벨 상태의 두 큐비트를 같이 측정했어요. 이번에는 0번 큐비트만 측정해 봐요. "0번만 측정" 버튼은 0번만 보고 1번은 건드리지 않아요.',
+      predict: { label: '벨 상태 0.707|00> + 0.707|11>에서 0번만 측정했더니 0이 나왔어요. 이제 1번 큐비트는?', key: 'm0', lock: f => f.mSeen,
+        opts: [['zero', '항상 0'], ['half', '0과 1이 반반'], ['one', '항상 1']] },
+      goals: [
+        { text: '결과 예측하기', done: f => !!f.m0 },
+        { text: '벨 상태를 만들고 0번만 측정하기', done: f => f.a1 },
+        { text: '0번이 0인 경우와 1인 경우 모두 보기', done: f => f.a2 }] },
+    { name: '곱 상태와 비교',
+      intro: '0번이 0일 확률은 오른쪽 글자가 0인 칸(<code>|00&gt;</code>, <code>|10&gt;</code>)의 확률을 더한 값이에요. 측정 뒤에는 그 칸만 남기고, 합이 100%가 되게 다시 나눠요(정규화). 위에 이 계산이 나와요.',
+      goals: [
+        { text: '곱 상태 <code>|+&gt; ⊗ |+&gt;</code>에서 0번만 측정하고 1번이 반반 그대로인지 보기', done: f => f.u1 },
+        { text: '두 큐비트가 항상 반대인 벨 상태에서 0번만 측정하기', done: f => f.u2 },
+        { text: '0번을 연달아 두 번 측정해서 같은 값이 나오는지 보기', done: f => f.u3 }] },
+    { name: 'GHZ 상태',
+      intro: '큐비트를 세 개로 늘려요. 이름은 왼쪽부터 2번, 1번, 0번 큐비트예요. H(0번) 뒤에 CNOT을 두 번 걸면 <code>0.707|000&gt; + 0.707|111&gt;</code>이 돼요. 이 상태를 GHZ 상태라고 해요.',
+      predict: { label: 'GHZ 상태에서 0번만 측정해서 1이 나오면 나머지 두 큐비트는?', key: 'h0', lock: f => f.hSeen,
+        opts: [['both', '둘 다 1'], ['half', '각자 반반'], ['oneof', '둘 중 하나만 1']] },
+      goals: [
+        { text: '결과 예측하기', done: f => !!f.h0 },
+        { text: '<code>0.707|000&gt; + 0.707|111&gt;</code> 만들기', done: f => f.g1 },
+        { text: '그 상태로 1,000번 측정하기', done: f => f.g2 },
+        { text: '0번만 측정해서 나머지 둘이 함께 정해지는 것 보기', done: f => f.g3 }] },
+    { name: 'Daily 11 보스',
+      intro: '배운 내용을 확인하는 문제 다섯 개예요. 모두 맞히면 Daily 11 클리어예요.',
+      goals: [{ text: '문제 5개 모두 맞히기', done: f => f.quiz }] }
+  ];
+  const QUIZ11 = [
+    { q: '<code>|Φ+&gt; = 0.707|00&gt; + 0.707|11&gt;</code>에서 0번만 측정해 1이 나왔어요. 1번 큐비트는?', opts: ['항상 1', '항상 0', '0과 1이 반반'], a: 0,
+      why: '|01> 칸은 진폭이 0이라 0번이 1이면 |11>만 남아요. 1번도 1로 정해져요.' },
+    { q: '두 큐비트 상태 [a, b, c, d]에서 0번이 0일 확률은?', opts: ['a² + b²', 'a² + c²', 'a² + d²'], a: 1,
+      why: '0번은 오른쪽 글자예요. 오른쪽 글자가 0인 칸은 |00>(a)과 |10>(c)이에요.' },
+    { q: '곱 상태 <code>|+&gt; ⊗ |+&gt;</code>에서 0번만 측정하면 1번은?', opts: ['0번과 같은 값', '항상 0', '여전히 반반'], a: 2,
+      why: '곱 상태는 두 큐비트가 따로예요. 0번을 측정해도 1번의 확률은 그대로예요.' },
+    { q: '측정 뒤 남은 진폭을 √p로 나누는 이유는?', opts: ['확률의 합을 다시 1로 맞추려고', '위상을 없애려고', '얽힘을 만들려고'], a: 0,
+      why: '남은 칸의 확률 합이 p라서, 진폭을 √p로 나누면 확률이 p로 나뉘어 합이 1이 돼요.' },
+    { q: 'GHZ 상태 <code>0.707|000&gt; + 0.707|111&gt;</code>을 1,000번 측정하면 나오는 결과는?', opts: ['8가지 모두', '000과 111만', '000만'], a: 1,
+      why: '진폭이 있는 칸이 |000>과 |111>뿐이에요. 세 큐비트가 항상 같아요.' }
+  ];
+  const fresh11 = () => ({ m0: '', mSeen: false, a1: false, a2: false, z0: false, z1: false, u1: false, u2: false, u3: false,
+    h0: '', hSeen: false, g1: false, g2: false, g3: false,
+    quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
+
   const LEVELS = {
     1: { title: '큐비트와 측정', stages: STAGES1, quiz: QUIZ1, fresh: fresh1, touched: f => f.s0 > 0,
       learned: [
@@ -1396,7 +1475,15 @@ footer p { margin: 0; }
         '곱 상태는 텐서곱으로 쓸 수 있는 상태다. [a, b, c, d]에서 a·d − b·c = 0.',
         '텐서곱으로 쪼갤 수 없는 상태가 얽힌 상태다.',
         '얽힌 상태도 한 큐비트만 보면 반반이다. 묶여 있다는 건 둘을 같이 봐야 보인다.'],
-      next: 'Daily 11은 부분 측정이에요. 아직 준비 중이에요.' }
+      next: 'Daily 11이 열렸어요. 부분 측정과 GHZ 상태예요.' },
+    11: { title: '부분 측정과 GHZ 상태', stages: STAGES11, quiz: QUIZ11, fresh: fresh11, touched: f => !!f.m0 || f.a1,
+      learned: [
+        '여러 큐비트 중 하나만 측정하는 것이 부분 측정이다.',
+        '0번이 0일 확률은 오른쪽 글자가 0인 칸의 확률을 더한 값이다.',
+        '측정 뒤에는 그 칸만 남기고 √p로 나눠 합을 1로 맞춘다.',
+        '얽힌 상태에서는 한 큐비트를 측정하면 다른 큐비트도 정해진다. 곱 상태에서는 그대로다.',
+        'GHZ 상태 (|000> + |111>)/√2는 큐비트 하나만 측정해도 나머지 둘이 함께 정해진다.'],
+      next: 'Daily 12는 실제 양자컴퓨터에서 실행하기예요. 아직 준비 중이에요.' }
   };
 
   const WEEKS = ['1주 · 한 큐비트', '2주 · 여러 큐비트와 얽힘', '3주 · 회로와 프로토콜', '4주 · 첫 알고리즘', '5주 · 다음 알고리즘'];
@@ -1414,7 +1501,7 @@ footer p { margin: 0; }
   const LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>';
 
   /* ---------- progress: one record per day, plus what is on screen right now ---------- */
-  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() } };
+  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() } };
   let day = 1, S = P[1], LV = LEVELS[1];
   const freshT = () => ({ deg: 0, circuit: [], tape: [], counts: null, note: '', rule: '',
     wrong: LV.quiz.map(() => []), x: 2, y: 1, rot: 0, ph: 0, p: 50, a10: 10, sgn: 1, nx: 2, ny: 1, normed: false,
@@ -2186,6 +2273,7 @@ footer p { margin: 0; }
   }
   /* ---------- Daily 8 actions ---------- */
   function d8() {
+    if (day === 11) { const v = runN(T.g8, S.stage === 2 ? 3 : 2); return { v, p: v.map(x => x * x) }; }
     const inp = kron2(ONE8[T.t1], ONE8[T.t0]);
     const v = S.stage === 0 && day <= 9 ? (day === 9 ? gate8(inp, 'C01') : inp) : run8(T.g8);
     return { v, p: v.map(x => x * x) };
@@ -2236,7 +2324,36 @@ footer p { margin: 0; }
     }
     T.note = say.map(t => `<p>${t}</p>`).join('');
   }
+  function note11() {
+    const f = S.f, i = S.stage, g = T.g8, n = i === 2 ? 3 : 2, v = d8().v, say = [], last = g[g.length - 1];
+    T.note = '';
+    if (last && isM(last)) {
+      const r = Number(last[3]), pre = runN(g.slice(0, -1), n), p = r ? pOne(pre, 0) : 1 - pOne(pre, 0);
+      say.push(Math.abs(p - 1) < 1e-9
+        ? `0번을 측정했더니 ${r}이 나왔어요. 0번은 이미 ${r}로 정해져 있어서 상태가 그대로예요.`
+        : `0번을 측정했더니 ${r}이 나왔어요. 측정 전 그 확률은 ${pct1(p)}였어요. 0번이 ${r}이 아닌 칸을 지우고, 남은 칸을 √${num(p, 3)}로 나눠 합을 100%로 맞췄어요.`);
+      const prevM = g.length >= 2 && isM(g[g.length - 2]);
+      if (i === 0) {
+        if (same4(pre, BELL['Φ+'])) {
+          f.a1 = true; f['z' + r] = true; if (f.z0 && f.z1) f.a2 = true;
+          if (!f.mSeen) { f.mSeen = true; say.push(f.m0 === 'zero' ? '예측이 맞았어요. 0번이 0이면 1번도 항상 0이에요.' : '예측과 달라요. 0번이 0이면 1번도 항상 0이에요.'); }
+          say.push(`1번은 측정하지 않았는데도 ${r}로 정해졌어요. |${r ? '01' : '10'}> 칸은 처음부터 진폭이 0이었으니까요.${f.a2 ? '' : ' 되돌리기를 누르고 다시 측정해서 다른 결과도 보세요.'}`);
+        } else if (!prevM) say.push('먼저 H(0번), CNOT(0→1)로 벨 상태를 만든 다음 0번만 측정해 보세요.');
+      } else if (i === 1) {
+        if (same4(pre, [0.5, 0.5, 0.5, 0.5])) { f.u1 = true; say.push('곱 상태라서 0번 결과와 상관없이 1번은 여전히 반반이에요. 0번을 봐도 1번에 대해 알게 된 게 없어요.'); }
+        if (sameUpTo(pre, BELL['Ψ+']) || sameUpTo(pre, BELL['Ψ-'])) { f.u2 = true; say.push(`0번이 ${r}이라 1번은 ${1 - r}로 정해졌어요. 이 상태에서는 두 큐비트가 항상 반대예요.`); }
+        if (prevM && g[g.length - 2] === last) { f.u3 = true; say.push('Daily 4처럼, 한 번 측정한 큐비트는 다시 측정해도 같은 값이에요.'); }
+      } else if (i === 2 && sameN(pre, GHZ)) {
+        f.g3 = true;
+        if (!f.hSeen) { f.hSeen = true; say.push(f.h0 === 'both' ? '예측이 맞았어요.' : '예측과 달라요. 0번이 1이면 나머지 둘도 모두 1이에요.'); }
+        say.push(`0번 하나만 측정했는데 1번과 2번이 함께 ${r}로 정해졌어요. 벨 상태를 세 큐비트로 늘린 것이에요.`);
+      }
+    } else if (i === 0 && same4(v, BELL['Φ+'])) say.push('Daily 10의 벨 상태예요. 이제 "0번만 측정"을 눌러 보세요.');
+    else if (i === 2 && sameN(v, GHZ)) { f.g1 = true; say.push('GHZ 상태예요. 0번이 1인 갈래에서 CNOT 두 개가 1번과 2번을 모두 1로 바꿨어요. 1,000번 측정하거나 0번만 측정해 보세요.'); }
+    T.note = say.map(t => `<p>${t}</p>`).join('');
+  }
   function note8() {
+    if (day === 11) { note11(); return; }
     if (day === 9) { note9(); return; }
     if (day === 10) { note10(); return; }
     const f = S.f, i = S.stage, v = d8().v, say = [];
@@ -2263,15 +2380,21 @@ footer p { margin: 0; }
     T.note = say.map(t => `<p>${t}</p>`).join('');
   }
   function draw8() {
-    const f = S.f, p = d8().p, k = [0, 0, 0, 0];
+    const f = S.f, p = d8().p, k = p.map(() => 0), nb = Math.round(Math.log2(p.length));
     for (let n = 0; n < 1000; n++) {
       let r = Math.random(), j = 0;
-      while (j < 3 && r >= p[j]) { r -= p[j]; j++; }
+      while (j < p.length - 1 && r >= p[j]) { r -= p[j]; j++; }
       k[j]++;
     }
     T.k8 = k;
     const seen = k.map((c, j) => [c, j]).filter(([c]) => c > 0);
-    const say = [`<p>${seen.map(([c, j]) => `<code>${LAB4[j]}</code> ${big(c)}번`).join(', ')}이 나왔어요.</p>`];
+    const say = [`<p>${seen.map(([c, j]) => `<code>${labN(j, nb)}</code> ${big(c)}번`).join(', ')}이 나왔어요.</p>`];
+    if (day === 11) {
+      if (S.stage === 2 && k[0] > 0 && k[7] > 0 && k[0] + k[7] === 1000) { f.g2 = true; say.push('<p>000과 111만 나왔어요. 세 큐비트가 항상 같아요. 그런데 0번 하나만 보면 0과 1이 반반이에요.</p>'); }
+      T.note = say.join('');
+      render();
+      return;
+    }
     if (day === 10) {
       const v = d8().v, ent = Math.abs(det4(v)) > 1e-9;
       if (S.stage === 0 && same4(v, BELL['Φ+'])) { f.b2 = true; say.push('<p>01과 10은 한 번도 안 나왔어요. 오른쪽 글자(0번)와 왼쪽 글자(1번)가 항상 같아요. 그런데 0번 큐비트만 보면 0과 1이 반반이에요.</p>'); }
@@ -2290,7 +2413,7 @@ footer p { margin: 0; }
     T.note = say.join('');
     render();
   }
-  const wait8 = () => (day === 8 && S.stage === 1 && !S.f.o0) || (day === 10 && S.stage === 0 && !S.f.b0);
+  const wait8 = () => (day === 8 && S.stage === 1 && !S.f.o0) || (day === 10 && S.stage === 0 && !S.f.b0) || (day === 11 && ((S.stage === 0 && !S.f.m0) || (S.stage === 2 && !S.f.h0)));
   function g8act(g) {
     if (g === 'undo') T.g8.pop();
     else if (g === 'clear') T.g8 = [];
@@ -2298,6 +2421,7 @@ footer p { margin: 0; }
       if (wait8()) { $('g2Rule').textContent = '먼저 위에서 예측을 골라 주세요.'; return; }
       const cap = day >= 9 ? 8 : 6;
       if (T.g8.length >= cap) { $('g2Rule').textContent = `게이트는 ${cap}개까지 걸 수 있어요.`; return; }
+      if (g === 'M0') { const v = d8().v; g = Math.random() < pOne(v, 0) ? 'M0:1' : 'M0:0'; }
       T.g8.push(g);
     }
     T.k8 = null;
@@ -2730,8 +2854,27 @@ footer p { margin: 0; }
     if (i === 1) lines.push('# 보른 규칙: 확률 = 진폭 크기의 제곱', 'print(Statevector(qc).probabilities().round(3))');
     return lines.join('\n');
   }
+  function codeText11() {
+    const i = S.stage, n = i === 2 ? 3 : 2, d = d8(), lines = ['from qiskit import QuantumCircuit', 'from qiskit.quantum_info import Statevector', '', `state = Statevector.from_label('${'0'.repeat(n)}')`];
+    let run = [];
+    const flush = () => {
+      if (!run.length) return;
+      lines.push(`qc = QuantumCircuit(${n})`, ...run.map(g => G2CODE[g]), 'state = state.evolve(qc)');
+      run = [];
+    };
+    T.g8.forEach(g => {
+      if (!isM(g)) { run.push(g); return; }
+      flush();
+      lines.push(`# 0번만 측정. 이번 화면에서는 ${g[3]}. 실행할 때마다 달라요`, 'outcome, state = state.measure([0])', "print('0번 =', outcome)");
+    });
+    flush();
+    lines.push(`# 약 [${d.v.map(x => num(x, 3)).join(', ')}]`, 'print(state.data.real.round(3))');
+    if (i === 2) lines.push('# 1,000번 측정', 'counts = state.sample_counts(1000)', 'print({str(k): int(c) for k, c in counts.items()})');
+    return lines.join('\n');
+  }
   function codeText8() {
     const i = S.stage, d = d8();
+    if (day === 11) return codeText11();
     if (day === 10) {
       const meas = i === 0 || i === 3;
       const lines = ['from qiskit import QuantumCircuit', meas ? 'from qiskit_aer import AerSimulator' : 'from qiskit.quantum_info import Statevector', '', 'qc = QuantumCircuit(2)'];
@@ -3250,20 +3393,22 @@ footer p { margin: 0; }
     hide($('dial'), true); hide($('viz'), true);
     $('kv').hidden = true;
     ['ctlSlider', 'ctlXY', 'ctlRot', 'ctlPh', 'ctlProb', 'ctlAmp', 'ctlNorm', 'ctlMul', 'ctlDag', 'ctlUni', 'ctlPhase', 'ctlTarget', 'ctlGates', 'ctlDraws'].concat(DAY4_ONLY).forEach(id => { $(id).hidden = true; });
-    const ten = i === 0 && day <= 9, d10 = day === 10;
+    const ten = i === 0 && day <= 9, d10 = day === 10, d11 = day === 11;
     $('ctlTen').hidden = !ten; $('ctlG2').hidden = ten;
     const d9 = day === 9;
     $('ctlTen').querySelectorAll('[data-t1="2"], [data-t0="2"]').forEach(b2 => { b2.hidden = d9; });
-    const shown = d10 ? (i === 0 || i === 1 ? ['X0', 'X1', 'H0', 'C01'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'CZ'])
+    const shown = d11 ? (i === 2 ? ['X0', 'H0', 'C01', 'C02', 'C12', 'M0'] : i === 0 ? ['X0', 'X1', 'H0', 'C01', 'M0'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'M0'])
+      : d10 ? (i === 0 || i === 1 ? ['X0', 'X1', 'H0', 'C01'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'CZ'])
       : d9 ? (i === 1 ? ['X0', 'X1', 'C01', 'C10'] : i === 2 ? ['X0', 'X1', 'H0', 'H1', 'CZ'] : ['X0', 'X1', 'H0', 'C01', 'C10', 'SW'])
       : (i === 1 ? ['X0', 'X1'] : ['X0', 'X1', 'H0', 'H1']);
     G2ALL.forEach(g => { $('g2' + g).hidden = !shown.includes(g); });
     $('mboard').hidden = false;
     ['stateRow', 'ketLine', 'rowP0', 'rowP1', 'sumLine'].forEach(id => { $(id).hidden = true; });
 
+    const nq = Math.round(Math.log2(d.v.length));
     const rows = d.v.map((x, k) => {
-      const l = LAB4[k], pc = (d.p[k] * 100).toFixed(1);
-      return `<div class="a4${Math.abs(x) < 1e-9 ? ' zero' : ''}" id="a4r${k}"><span class="kk" aria-label="결과 ${l}">|<span class="q1">${l[0]}</span><span class="q0">${l[1]}</span>&gt;</span>` +
+      const l = labN(k, nq), pc = (d.p[k] * 100).toFixed(1);
+      return `<div class="a4${Math.abs(x) < 1e-9 ? ' zero' : ''}" id="a4r${k}"><span class="kk" aria-label="결과 ${l}">|${[...l].map((c, j) => `<span class="q${nq - 1 - j}">${c}</span>`).join('')}&gt;</span>` +
         `<div class="track" aria-hidden="true"><div class="fill" style="width:${pc}%"></div></div><span class="av" id="a4v${k}">${num(x, 3)} · ${pc}%</span>` +
         (T.k8 ? `<span class="ct" id="a4c${k}">1,000번 중 ${big(T.k8[k])}번</span>` : '') + '</div>';
     }).join('');
@@ -3277,22 +3422,36 @@ footer p { margin: 0; }
       $('ctlTen').querySelectorAll('[data-t1], [data-t0]').forEach(b2 => { b2.disabled = d9 && !f.c0; });
       if (d9) top = `<p class="mform"><span class="k">CNOT 0→1</span><code id="c8">입력 |${LAB4[2 * T.t1 + T.t0]}&gt; → 출력 ${esc(ket8(d.v))}</code></p>`;
     } else {
-      top = `<p class="mform"><span class="k">회로</span><code id="c8">${T.g8.length ? T.g8.map(g => G2NAME[g]).join(' → ') : '|00&gt;에서 시작'}</code></p>`;
+      top = `<p class="mform"><span class="k">회로</span><code id="c8">${T.g8.length ? T.g8.map(gName).join(' → ') : `|${'0'.repeat(nq)}&gt;에서 시작`}</code></p>`;
+      if (d11) {
+        const last = T.g8[T.g8.length - 1];
+        if (last && isM(last)) {
+          const r = Number(last[3]), pre = runN(T.g8.slice(0, -1), nq), pr = r ? pOne(pre, 0) : 1 - pOne(pre, 0);
+          top += `<p class="mform"><span class="k">0번 측정</span><code id="pm0">0번 = ${r} (확률 ${pct1(pr)}) → 남은 칸 ÷ √${num(pr, 3)}</code></p>`;
+          top += `<p class="mform"><span class="k">남은 큐비트</span><code id="pq">${[1, 2].slice(0, nq - 1).map(q => `${q}번이 1일 확률 ${pct1(pOne(d.v, q))}`).join(', ')}</code></p>`;
+        } else {
+          const p0 = 1 - pOne(d.v, 0);
+          top += `<p class="mform"><span class="k">0번이 0일 확률</span><code id="pm0">${nq === 2 ? `|00&gt; 칸 + |10&gt; 칸 = ${pct1(d.p[0])} + ${pct1(d.p[2])} = ` : '오른쪽 글자가 0인 칸의 합 = '}${pct1(p0)}</code></p>`;
+        }
+      }
       $('g2Undo').disabled = !T.g8.length; $('g2Clear').disabled = !T.g8.length;
       if (d10) {
         const dt = det4(d.v);
         top += `<p class="mform"><span class="k">a·d − b·c</span><code id="det">${num(dt, 3)} → ${Math.abs(dt) > 1e-9 ? '얽힌 상태' : '곱 상태'}</code></p>`;
       }
-      $('g2Draw').hidden = d10 ? !(i === 0 || i === 3) : (d9 || i !== 3);
+      $('g2Draw').hidden = d11 ? i !== 2 : d10 ? !(i === 0 || i === 3) : (d9 || i !== 3);
       const wait = wait8();
       G2ALL.forEach(g => { $('g2' + g).disabled = wait; });
       $('g2Rule').textContent = wait ? '먼저 위에서 예측을 골라 주세요.'
+        : d11 ? (i === 0 ? '벨 상태를 만든 뒤 "0번만 측정"을 눌러 보세요.' : i === 1 ? '되돌리기로 측정을 취소하면 다시 측정해 볼 수 있어요.' : 'CNOT 0→2는 0번이 제어, 2번이 타깃이에요.')
         : d10 ? (i === 2 ? 'a·d − b·c가 0이면 곱 상태, 아니면 얽힌 상태예요.' : i === 1 ? 'X를 먼저 건 다음 H(0번), CNOT(0→1) 순서로 걸어 보세요.' : '회로를 만든 뒤 1,000번 측정해 보세요.')
         : d9 ? (i === 1 ? 'CNOT 0→1은 0번이 제어, 1→0은 1번이 제어예요.' : i === 2 ? 'CZ는 |11> 칸의 부호만 뒤집어요.' : 'SWAP은 두 큐비트를 맞바꿔요.')
           : i === 3 ? '회로를 만든 뒤 1,000번 측정해 보세요.' : 'X는 그 큐비트의 0과 1을 바꾸고, H는 반반으로 갈라요.';
     }
-    $('mboard').innerHTML = `${top}<p class="qkey">이름의 <span class="q1">왼쪽 글자는 1번</span>, <span class="q0">오른쪽 글자는 0번</span> 큐비트예요.</p>` +
-      `<div class="amp4" role="group" aria-label="네 결과의 진폭과 확률">${rows}</div><p class="mcap sub" id="ket8">${esc(ket8(d.v))}</p>`;
+    const qkey = nq === 3 ? '이름은 왼쪽부터 <span class="q2">2번</span>, <span class="q1">1번</span>, <span class="q0">0번</span> 큐비트예요.'
+      : '이름의 <span class="q1">왼쪽 글자는 1번</span>, <span class="q0">오른쪽 글자는 0번</span> 큐비트예요.';
+    $('mboard').innerHTML = `${top}<p class="qkey">${qkey}</p>` +
+      `<div class="amp4${nq === 3 ? ' n3' : ''}" role="group" aria-label="${nq === 3 ? '여덟' : '네'} 결과의 진폭과 확률">${rows}</div><p class="mcap sub" id="ket8">${esc(ket8(d.v))}</p>`;
     renderResult(i, false);
     $('codeTitle').textContent = i === 0 && day === 8 ? '같은 계산을 NumPy로' : '같은 회로를 Qiskit으로';
     $('codeLead').textContent = '지금 화면의 계산을 파이썬 코드로 쓰면 이렇게 돼요.';
@@ -3573,7 +3732,7 @@ footer p { margin: 0; }
       if (['Z', 'S', 'T'].includes(data.T.pg)) T.pg = data.T.pg;
       T.tg = clamp(Math.round(Number(data.T.tg)) || 0, 0, TARGETS6.length - 1);
       T.t1 = clamp(Math.round(Number(data.T.t1)) || 0, 0, keptDay === 9 ? 1 : 2); T.t0 = clamp(Math.round(Number(data.T.t0)) || 0, 0, keptDay === 9 ? 1 : 2);
-      T.g8 = (Array.isArray(data.T.g8) ? data.T.g8 : []).filter(g => G2ALL.includes(g)).slice(0, 8);
+      T.g8 = (Array.isArray(data.T.g8) ? data.T.g8 : []).filter(g => (G2ALL.includes(g) && g !== 'M0') || isM(g)).slice(0, 8);
     }
     if (r.blocked) $('dayHint').textContent = blockedHint(r.blocked);
     render(true);
