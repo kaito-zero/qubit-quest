@@ -266,6 +266,9 @@ button { font: inherit; color: inherit; }
 .amp4.n3 .a4 { grid-template-columns: 4.2em minmax(0, 1fr) 5.2em; }
 .kron { margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#ctlD12 { display: grid; gap: 10px; }
+#ctlD12 .g2 { grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr)); }
+#ctlD12 .g2 button { white-space: nowrap; }
 @media (max-width: 380px) {
   .mg { font-size: 15.5px; gap: 6px 12px; padding: 8px 12px; }
 }
@@ -388,7 +391,7 @@ footer p { margin: 0; }
     </div>
     <div class="journey panel">
       <h2>Daily 1부터 Daily 30까지</h2>
-      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 12부터는 준비되는 대로 추가돼요.</p>
+      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 13부터는 준비되는 대로 추가돼요.</p>
       <div id="weeks"></div>
     </div>
   </section>
@@ -681,6 +684,19 @@ footer p { margin: 0; }
         <p class="rule" id="g2Rule" aria-live="polite"></p>
         <button type="button" class="btn primary" id="g2Draw" hidden>1,000번 측정하기</button>
       </div>
+      <div class="ctl" id="ctlD12" hidden>
+        <span class="lbl" id="nzLabel">큐비트 고르기</span>
+        <div class="g2" role="group" aria-labelledby="nzLabel" id="nzRow">
+          <button type="button" class="choice" id="nzOff" data-nz="off" aria-pressed="false">노이즈 없음</button>
+          <button type="button" class="choice" id="nzGood" data-nz="good" aria-pressed="false">좋은 큐비트</button>
+          <button type="button" class="choice" id="nzBad" data-nz="bad" aria-pressed="false">오류 큰 큐비트</button>
+        </div>
+        <div class="g2" role="group" aria-label="측정 횟수">
+          <button type="button" class="btn primary" id="sh100" data-sh="100">100번 측정</button>
+          <button type="button" class="btn primary" id="sh1000" data-sh="1000">1,000번 측정</button>
+          <button type="button" class="btn primary" id="sh10000" data-sh="10000">10,000번 측정</button>
+        </div>
+      </div>
       <div class="ctl" id="ctlDraws">
         <div class="draws" id="draws">
           <button type="button" class="btn" id="drawOne">1번 뽑기</button>
@@ -727,7 +743,7 @@ footer p { margin: 0; }
 
   </main>
 
-  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 11까지 만들어져 있어요.</p></footer>
+  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 12까지 만들어져 있어요.</p></footer>
 </div>
 
 <script>
@@ -737,8 +753,8 @@ footer p { margin: 0; }
   const hide = (el, off) => { if (off) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); };
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const SQ = Math.SQRT1_2, RAD = Math.PI / 180;
-  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1' };
-  const BUILT = 11;
+  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1', 12: 'qubit-quest-d12-v1' };
+  const BUILT = 12;
   const CX = 150, CY = 128, R = 88;
 
   const tidy = v => {
@@ -1395,6 +1411,74 @@ footer p { margin: 0; }
     h0: '', hSeen: false, g1: false, g2: false, g3: false,
     quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
 
+  /* ---------- Daily 12: 실제 양자컴퓨터. Transpile view, shots, and a simple noise model on the two-qubit board ---------- */
+  const TP = { H0: ['rz(0)', 'sx(0)', 'rz(0)'], H1: ['rz(1)', 'sx(1)', 'rz(1)'], X0: ['x(0)'], X1: ['x(1)'], CZ: ['cz'],
+    C01: ['rz(1)', 'sx(1)', 'rz(1)', 'cz', 'rz(1)', 'sx(1)', 'rz(1)'] };
+  const tp12 = seq => seq.flatMap(g => TP[g] || []);
+  const n2q = seq => seq.filter(g => g === 'C01' || g === 'CZ').length;
+  /* readout error per bit [0번, 1번], and the chance each two-qubit gate flips one bit */
+  const NZ = { off: { r: [0, 0], e: 0, name: '노이즈 없음' }, good: { r: [0.006, 0.008], e: 0.003, name: '좋은 큐비트' }, bad: { r: [0.167, 0.023], e: 0.003, name: '오류 큰 큐비트' } };
+  function sample12(p, shots, nz, gates2) {
+    const m = NZ[nz], k = [0, 0, 0, 0];
+    for (let n = 0; n < shots; n++) {
+      let r = Math.random(), j = 0;
+      while (j < 3 && r >= p[j]) { r -= p[j]; j++; }
+      if (nz !== 'off') {
+        for (let g = 0; g < gates2; g++) if (Math.random() < m.e) j ^= Math.random() < 0.5 ? 1 : 2;
+        if (Math.random() < m.r[0]) j ^= 1;
+        if (Math.random() < m.r[1]) j ^= 2;
+      }
+      k[j]++;
+    }
+    return k;
+  }
+  const STAGES12 = [
+    { name: '트랜스파일',
+      intro: '실제 장비는 H나 CNOT을 그대로 걸지 못해요. IBM 장비가 아는 게이트는 <code>rz</code>, <code>sx</code>, <code>x</code>, <code>cz</code> 정도예요. 회로를 이 게이트들로 바꾸는 것을 트랜스파일이라고 해요. 위에 바꾼 회로가 나와요.',
+      predict: { label: 'H(0번), CNOT(0→1)을 장비용 게이트로 바꾸면 게이트 수는?', key: 't0', lock: f => f.tSeen,
+        opts: [['same', '2개 그대로'], ['more', '늘어난다'], ['less', '1개로 줄어든다']] },
+      goals: [
+        { text: '결과 예측하기', done: f => !!f.t0 },
+        { text: '벨 상태 회로를 만들고 장비용 회로 보기', done: f => f.t1 },
+        { text: 'CNOT을 하나 더 걸어 장비용 게이트가 얼마나 느는지 보기', done: f => f.t2 }] },
+    { name: '샘플링',
+      intro: '측정 결과는 확률이라, 몇 번 측정하느냐(shots)에 따라 비율이 흔들려요. 노이즈 없는 시뮬레이터에서 벨 상태를 여러 번 측정해 보세요. 회로는 이미 만들어 뒀어요.',
+      goals: [
+        { text: '100번 측정을 세 번 해서 00 비율이 매번 다른 것 보기', done: f => f.s1 },
+        { text: '1,000번 측정하기', done: f => f.s2 },
+        { text: '10,000번 측정해서 00이 50% 가까이 모이고 01, 10은 0번인 것 보기', done: f => f.s3 }] },
+    { name: '노이즈',
+      intro: '실제 장비는 게이트가 가끔 틀리고, 측정도 가끔 0을 1로 잘못 읽어요. 큐비트마다 품질도 달라요. 큐비트를 골라 벨 상태를 1,000번 측정해 보세요.',
+      goals: [
+        { text: '좋은 큐비트에서 측정해 01, 10이 조금 섞이는 것 보기', done: f => f.n1 },
+        { text: '측정 오류가 큰 큐비트에서 측정해 틀린 결과가 많아지는 것 보기', done: f => f.n2 },
+        { text: '노이즈를 끄고 측정해 01, 10이 사라지는 것 보기', done: f => f.n3 }] },
+    { name: '길수록 더 틀린다',
+      intro: 'CNOT을 두 번 연달아 걸면 아무 일도 안 한 것과 같아요. 수학적으로는 같은 회로지만, 실제 장비에서는 게이트마다 실수가 쌓여요. 노이즈는 좋은 큐비트로 켜 뒀어요.',
+      goals: [
+        { text: '벨 상태를 1,000번 측정해서 틀린 비율 보기', done: f => f.l1 },
+        { text: 'CNOT을 10개 더 걸고 다시 측정하기', done: f => f.l2 },
+        { text: '다시 짧은 회로로 돌아와서 틀린 비율이 줄어드는 것 보기', done: f => f.l3 }] },
+    { name: 'Daily 12 보스',
+      intro: '배운 내용을 확인하는 문제 다섯 개예요. 모두 맞히면 Daily 12 클리어예요.',
+      goals: [{ text: '문제 5개 모두 맞히기', done: f => f.quiz }] }
+  ];
+  const QUIZ12 = [
+    { q: '장비가 H와 CNOT을 그대로 못 걸 때, 회로를 장비용 게이트로 바꾸는 과정은?', opts: ['측정', '트랜스파일', '정규화'], a: 1,
+      why: '트랜스파일은 회로를 장비가 아는 게이트와 연결 구조에 맞게 다시 짜는 거예요.' },
+    { q: '노이즈 없는 시뮬레이터에서 벨 상태를 100번 측정했더니 00이 41번 나왔어요. 이유는?', opts: ['장비 노이즈', '코드 버그', '샘플링 흔들림'], a: 2,
+      why: '노이즈가 없어도 적게 측정하면 비율이 흔들려요. 01, 10이 안 나왔다면 노이즈 탓이 아니에요.' },
+    { q: '실제 장비에서 벨 상태를 측정했더니 01, 10이 3% 나왔어요. 가장 큰 이유는?', opts: ['노이즈', '샘플링 흔들림', '벨 상태가 원래 그렇다'], a: 0,
+      why: '이상적인 벨 상태에서 01, 10의 확률은 0이에요. 나왔다면 게이트나 측정이 틀린 거예요.' },
+    { q: '같은 회로를 측정 오류가 큰 큐비트에서 돌리면?', opts: ['결과가 똑같다', '틀린 결과가 더 많이 나온다', '더 빨라진다'], a: 1,
+      why: '큐비트마다 품질이 달라요. 그래서 트랜스파일러가 오류가 적은 큐비트를 골라요.' },
+    { q: 'CNOT을 두 번 연달아 거는 쌍을 많이 넣으면 실제 장비에서는?', opts: ['틀린 비율이 늘어난다', '결과가 그대로다', '틀린 비율이 줄어든다'], a: 0,
+      why: '수학적으로는 아무 일도 안 하지만, 게이트마다 실수가 생겨서 쌓여요. 실제 장비에서는 회로를 짧게 만드는 게 중요해요.' }
+  ];
+  const fresh12 = () => ({ t0: '', tSeen: false, t1: false, t2: false, s1: false, s2: false, s3: false,
+    n1: false, n2: false, n3: false, l1: false, l2: false, l3: false,
+    quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
+
   const LEVELS = {
     1: { title: '큐비트와 측정', stages: STAGES1, quiz: QUIZ1, fresh: fresh1, touched: f => f.s0 > 0,
       learned: [
@@ -1483,7 +1567,15 @@ footer p { margin: 0; }
         '측정 뒤에는 그 칸만 남기고 √p로 나눠 합을 1로 맞춘다.',
         '얽힌 상태에서는 한 큐비트를 측정하면 다른 큐비트도 정해진다. 곱 상태에서는 그대로다.',
         'GHZ 상태 (|000> + |111>)/√2는 큐비트 하나만 측정해도 나머지 둘이 함께 정해진다.'],
-      next: 'Daily 12는 실제 양자컴퓨터에서 실행하기예요. 아직 준비 중이에요.' }
+      next: 'Daily 12가 열렸어요. 실제 양자컴퓨터에서 실행하기예요.' },
+    12: { title: '실제 양자컴퓨터에서 실행', stages: STAGES12, quiz: QUIZ12, fresh: fresh12, touched: f => !!f.t0 || f.t1,
+      learned: [
+        '실제 장비는 rz, sx, x, cz 같은 몇 가지 게이트만 직접 건다. 회로를 이 게이트로 바꾸는 것이 트랜스파일이다.',
+        '트랜스파일하면 게이트가 늘어난다. CNOT 하나는 H로 감싼 CZ가 된다.',
+        '결과는 확률이라 측정 횟수가 적으면 비율이 크게 흔들린다. 이것은 노이즈가 아니다.',
+        '노이즈 때문에 벨 상태인데도 01, 10이 섞인다. 큐비트마다 품질이 달라서 어느 큐비트를 쓰느냐가 중요하다.',
+        '게이트가 많을수록 실수가 쌓인다. 실제 장비에서는 회로를 짧게 만드는 것이 중요하다.'],
+      next: 'Daily 13은 n큐비트 시뮬레이터예요. 아직 준비 중이에요.' }
   };
 
   const WEEKS = ['1주 · 한 큐비트', '2주 · 여러 큐비트와 얽힘', '3주 · 회로와 프로토콜', '4주 · 첫 알고리즘', '5주 · 다음 알고리즘'];
@@ -1501,12 +1593,12 @@ footer p { margin: 0; }
   const LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>';
 
   /* ---------- progress: one record per day, plus what is on screen right now ---------- */
-  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() } };
+  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() }, 12: { stage: 0, f: fresh12() } };
   let day = 1, S = P[1], LV = LEVELS[1];
   const freshT = () => ({ deg: 0, circuit: [], tape: [], counts: null, note: '', rule: '',
     wrong: LV.quiz.map(() => []), x: 2, y: 1, rot: 0, ph: 0, p: 50, a10: 10, sgn: 1, nx: 2, ny: 1, normed: false,
     bq: 0, guess: 500, runs: {}, col: null, rep: 0, mid: false,
-    gt: 'Z', st: 0, dm: 0, tr: false, cj: false, um: 0, uc: false, pg: 'Z', tg: 0, t1: 0, t0: 0, g8: [], k8: null });
+    gt: 'Z', st: 0, dm: 0, tr: false, cj: false, um: 0, uc: false, pg: 'Z', tg: 0, t1: 0, t0: 0, g8: [], k8: null, kn: 1000, nz: 'good', h100: [] });
   let T = freshT();
   let view = 'home';
 
@@ -2140,6 +2232,7 @@ footer p { margin: 0; }
     T = freshT();
     T.wrong = keepWrong;
     if (day === 2 && i === 3) T.ph = 90;
+    if (day === 12 && i >= 1 && i <= 3) T.g8 = ['H0', 'C01'];
     render(true);
     const h = $('stageName');
     if (h && h.scrollIntoView) { h.focus({ preventScroll: true }); $('mission').scrollIntoView({ block: 'start' }); }
@@ -2352,7 +2445,50 @@ footer p { margin: 0; }
     else if (i === 2 && sameN(v, GHZ)) { f.g1 = true; say.push('GHZ 상태예요. 0번이 1인 갈래에서 CNOT 두 개가 1번과 2번을 모두 1로 바꿨어요. 1,000번 측정하거나 0번만 측정해 보세요.'); }
     T.note = say.map(t => `<p>${t}</p>`).join('');
   }
+  function note12() {
+    const f = S.f, i = S.stage, g = T.g8, v = d8().v, say = [];
+    T.note = '';
+    if (i === 0) {
+      if (same4(v, BELL['Φ+'])) {
+        f.t1 = true;
+        if (!f.tSeen) { f.tSeen = true; say.push(f.t0 === 'more' ? '예측이 맞았어요.' : '예측과 달라요. 게이트가 늘어나요.'); }
+        say.push(`게이트 ${g.length}개가 장비용 ${tp12(g).length}개가 됐어요. H는 rz, sx, rz 세 개로, CNOT은 H로 감싼 CZ로 바뀌어요(Daily 9). 실제 트랜스파일러는 이어진 rz를 합쳐 조금 줄여요.`);
+      }
+      if (g.filter(k => k === 'C01').length >= 2) { f.t2 = true; say.push('CNOT 하나가 장비용 게이트 7개예요. 2큐비트 게이트가 많을수록 회로가 금방 길어져요.'); }
+      if (g.includes('CZ')) say.push('CZ는 장비가 바로 아는 게이트라 그대로 1개예요.');
+    }
+    T.note = say.map(t => `<p>${t}</p>`).join('');
+  }
+  function draw12(shots) {
+    const f = S.f, i = S.stage, d = d8(), nz = i === 1 ? 'off' : i === 3 ? 'good' : T.nz, two = n2q(T.g8);
+    const k = sample12(d.p, shots, nz, two), bell = same4(d.v, BELL['Φ+']), bad = k[1] + k[2], rate = bad / shots;
+    T.k8 = k; T.kn = shots;
+    const say = [`<p>${big(shots)}번 중 ${k.map((c, j) => [c, j]).filter(([c]) => c > 0).map(([c, j]) => `<code>${LAB4[j]}</code> ${big(c)}번`).join(', ')}이 나왔어요.</p>`];
+    if (i === 1 && bell) {
+      if (shots === 100) { T.h100.push(k[0]); if (T.h100.length >= 3) f.s1 = true; }
+      if (shots === 1000) f.s2 = true;
+      if (shots === 10000 && bad === 0) f.s3 = true;
+      if (T.h100.length) say.push(`<p>100번 측정에서 00의 비율: ${T.h100.slice(-5).map(c => `${c}%`).join(', ')}</p>`);
+      say.push(shots === 100 ? '<p>100번만 측정하면 50%에서 크게 벗어나기도 해요. 노이즈가 없어도 생기는 흔들림이에요.</p>'
+        : shots === 10000 ? '<p>10,000번이면 50%에 거의 붙어요. 그래도 01, 10은 한 번도 안 나와요. 확률이 0이니까요.</p>'
+          : '<p>1,000번이면 50% 근처예요.</p>');
+    }
+    if (i === 2 && bell) {
+      if (nz === 'good' && bad > 0) { f.n1 = true; say.push(`<p>01과 10이 ${big(bad)}번(${pct1(rate)}) 섞였어요. 게이트가 가끔 틀리고, 측정이 가끔 잘못 읽어요.</p>`); }
+      if (nz === 'bad' && rate > 0.08) { f.n2 = true; say.push(`<p>틀린 결과가 ${pct1(rate)}예요. 이 큐비트는 측정할 때 17%쯤 잘못 읽어요. 같은 회로라도 어느 큐비트에서 돌리느냐가 중요해요.</p>`); }
+      if (nz === 'off' && bad === 0 && (f.n1 || f.n2)) { f.n3 = true; say.push('<p>노이즈가 없으면 01, 10은 나오지 않아요. 지금까지 쓴 시뮬레이터가 이 상태였어요.</p>'); }
+    }
+    if (i === 3 && bell) {
+      say.push(`<p>CNOT ${two}개, 틀린 결과 ${pct1(rate)}.</p>`);
+      if (two === 1) { f.l1 = true; if (f.l2) f.l3 = true; }
+      if (two >= 11) { f.l2 = true; say.push('<p>수학적으로는 같은 벨 상태인데 틀린 결과가 늘었어요. 게이트마다 실수가 쌓였어요.</p>'); }
+    }
+    if (i >= 2 && !bell) say.push('<p>벨 상태(H(0번), CNOT(0→1))에서 측정해야 01, 10이 틀린 결과예요.</p>');
+    T.note = say.join('');
+    render();
+  }
   function note8() {
+    if (day === 12) { note12(); return; }
     if (day === 11) { note11(); return; }
     if (day === 9) { note9(); return; }
     if (day === 10) { note10(); return; }
@@ -2413,13 +2549,13 @@ footer p { margin: 0; }
     T.note = say.join('');
     render();
   }
-  const wait8 = () => (day === 8 && S.stage === 1 && !S.f.o0) || (day === 10 && S.stage === 0 && !S.f.b0) || (day === 11 && ((S.stage === 0 && !S.f.m0) || (S.stage === 2 && !S.f.h0)));
+  const wait8 = () => (day === 8 && S.stage === 1 && !S.f.o0) || (day === 10 && S.stage === 0 && !S.f.b0) || (day === 11 && ((S.stage === 0 && !S.f.m0) || (S.stage === 2 && !S.f.h0))) || (day === 12 && S.stage === 0 && !S.f.t0);
   function g8act(g) {
     if (g === 'undo') T.g8.pop();
     else if (g === 'clear') T.g8 = [];
     else {
       if (wait8()) { $('g2Rule').textContent = '먼저 위에서 예측을 골라 주세요.'; return; }
-      const cap = day >= 9 ? 8 : 6;
+      const cap = day === 12 && S.stage === 3 ? 22 : day >= 9 ? 8 : 6;
       if (T.g8.length >= cap) { $('g2Rule').textContent = `게이트는 ${cap}개까지 걸 수 있어요.`; return; }
       if (g === 'M0') { const v = d8().v; g = Math.random() < pOne(v, 0) ? 'M0:1' : 'M0:0'; }
       T.g8.push(g);
@@ -2872,8 +3008,33 @@ footer p { margin: 0; }
     if (i === 2) lines.push('# 1,000번 측정', 'counts = state.sample_counts(1000)', 'print({str(k): int(c) for k, c in counts.items()})');
     return lines.join('\n');
   }
+  function codeText12() {
+    const i = S.stage, nz = i === 1 ? 'off' : i === 3 ? 'good' : T.nz, lines = [];
+    const body = barrier => {
+      let cx = 0;
+      lines.push('qc = QuantumCircuit(2)');
+      T.g8.forEach(g => { if (barrier && g === 'C01' && cx++) lines.push('qc.barrier()  # 지워지지 않게'); lines.push(G2CODE[g]); });
+    };
+    if (i === 0) {
+      lines.push('from qiskit import QuantumCircuit, transpile', 'from qiskit_ibm_runtime.fake_provider import FakeTorino', '');
+      body(false);
+      lines.push('', 'tqc = transpile(qc, backend=FakeTorino(),', '                optimization_level=2)', '# 장비용 게이트로 바뀐 개수', 'print(dict(qc.count_ops()))', 'print(dict(tqc.count_ops()))');
+    } else if (nz === 'off') {
+      lines.push('from qiskit import QuantumCircuit', 'from qiskit_aer import AerSimulator', '');
+      body(false);
+      lines.push('qc.measure_all()', '', 'sim = AerSimulator()', `counts = sim.run(qc, shots=${T.kn}).result().get_counts()`, 'print(counts)');
+    } else {
+      lines.push('from qiskit import QuantumCircuit, transpile', 'from qiskit_ibm_runtime import SamplerV2', 'from qiskit_ibm_runtime.fake_provider import FakeTorino', '', '# 실제 IBM 장비의 오류율을 흉내 낸 가짜 장비', 'backend = FakeTorino()');
+      body(true);
+      lines.push('qc.measure_all()', '', nz === 'bad' ? '# 오류가 큰 실제 0번, 1번 큐비트에 놓기' : '# 2: 오류가 적은 큐비트를 골라 준다',
+        'tqc = transpile(qc, backend=backend,', `                optimization_level=2${nz === 'bad' ? ',\n                initial_layout=[0, 1]' : ''})`,
+        'job = SamplerV2(mode=backend)', 'res = job.run([tqc], shots=1000).result()', 'counts = res[0].data.meas.get_counts()', 'print(dict(sorted(counts.items())))');
+    }
+    return lines.join('\n');
+  }
   function codeText8() {
     const i = S.stage, d = d8();
+    if (day === 12) return codeText12();
     if (day === 11) return codeText11();
     if (day === 10) {
       const meas = i === 0 || i === 3;
@@ -3386,18 +3547,25 @@ footer p { margin: 0; }
     $('code').textContent = codeText7();
   }
 
-  const DAY8_ONLY = ['ctlTen', 'ctlG2'];
+  const DAY8_ONLY = ['ctlTen', 'ctlG2', 'ctlD12'];
   function boardD8(i) {
     const d = d8(), f = S.f;
     const mark = (root, attr, val) => $(root).querySelectorAll(`[${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(val))));
     hide($('dial'), true); hide($('viz'), true);
     $('kv').hidden = true;
     ['ctlSlider', 'ctlXY', 'ctlRot', 'ctlPh', 'ctlProb', 'ctlAmp', 'ctlNorm', 'ctlMul', 'ctlDag', 'ctlUni', 'ctlPhase', 'ctlTarget', 'ctlGates', 'ctlDraws'].concat(DAY4_ONLY).forEach(id => { $(id).hidden = true; });
-    const ten = i === 0 && day <= 9, d10 = day === 10, d11 = day === 11;
+    const ten = i === 0 && day <= 9, d10 = day === 10, d11 = day === 11, d12 = day === 12;
+    $('ctlD12').hidden = !(d12 && i >= 1);
+    if (d12) {
+      $('nzRow').hidden = i !== 2; $('nzLabel').hidden = i !== 2;
+      ['100', '10000'].forEach(n => { $('sh' + n).hidden = i !== 1; });
+      mark('nzRow', 'data-nz', T.nz);
+    }
     $('ctlTen').hidden = !ten; $('ctlG2').hidden = ten;
     const d9 = day === 9;
     $('ctlTen').querySelectorAll('[data-t1="2"], [data-t0="2"]').forEach(b2 => { b2.hidden = d9; });
-    const shown = d11 ? (i === 2 ? ['X0', 'H0', 'C01', 'C02', 'C12', 'M0'] : i === 0 ? ['X0', 'X1', 'H0', 'C01', 'M0'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'M0'])
+    const shown = d12 ? (i === 0 ? ['X0', 'H0', 'C01', 'CZ'] : ['X0', 'H0', 'C01'])
+      : d11 ? (i === 2 ? ['X0', 'H0', 'C01', 'C02', 'C12', 'M0'] : i === 0 ? ['X0', 'X1', 'H0', 'C01', 'M0'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'M0'])
       : d10 ? (i === 0 || i === 1 ? ['X0', 'X1', 'H0', 'C01'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'CZ'])
       : d9 ? (i === 1 ? ['X0', 'X1', 'C01', 'C10'] : i === 2 ? ['X0', 'X1', 'H0', 'H1', 'CZ'] : ['X0', 'X1', 'H0', 'C01', 'C10', 'SW'])
       : (i === 1 ? ['X0', 'X1'] : ['X0', 'X1', 'H0', 'H1']);
@@ -3410,7 +3578,7 @@ footer p { margin: 0; }
       const l = labN(k, nq), pc = (d.p[k] * 100).toFixed(1);
       return `<div class="a4${Math.abs(x) < 1e-9 ? ' zero' : ''}" id="a4r${k}"><span class="kk" aria-label="결과 ${l}">|${[...l].map((c, j) => `<span class="q${nq - 1 - j}">${c}</span>`).join('')}&gt;</span>` +
         `<div class="track" aria-hidden="true"><div class="fill" style="width:${pc}%"></div></div><span class="av" id="a4v${k}">${num(x, 3)} · ${pc}%</span>` +
-        (T.k8 ? `<span class="ct" id="a4c${k}">1,000번 중 ${big(T.k8[k])}번</span>` : '') + '</div>';
+        (T.k8 ? `<span class="ct" id="a4c${k}">${big(T.kn || 1000)}번 중 ${big(T.k8[k])}번</span>` : '') + '</div>';
     }).join('');
     let top = '';
     if (i === 0 && day === 9) $('ctlTen').querySelectorAll('.lbl').forEach((l, k) => { l.textContent = k ? '0번 큐비트 (오른쪽 글자, 제어)' : '1번 큐비트 (왼쪽 글자, 타깃)'; });
@@ -3423,6 +3591,17 @@ footer p { margin: 0; }
       if (d9) top = `<p class="mform"><span class="k">CNOT 0→1</span><code id="c8">입력 |${LAB4[2 * T.t1 + T.t0]}&gt; → 출력 ${esc(ket8(d.v))}</code></p>`;
     } else {
       top = `<p class="mform"><span class="k">회로</span><code id="c8">${T.g8.length ? T.g8.map(gName).join(' → ') : `|${'0'.repeat(nq)}&gt;에서 시작`}</code></p>`;
+      if (d12) {
+        if (i === 0) {
+          const tp = tp12(T.g8);
+          top += `<p class="mform"><span class="k">장비용</span><code id="tp" class="long">${tp.length ? tp.join(' ') : '없음'}</code></p>` +
+            `<p class="mform"><span class="k">게이트 수</span><code id="tpn">${T.g8.length}개 → 장비용 ${tp.length}개</code></p>`;
+        } else {
+          const nz = i === 1 ? 'off' : i === 3 ? 'good' : T.nz, m = NZ[nz];
+          top += `<p class="mform"><span class="k">장비</span><code id="nzs">${m.name}${nz === 'off' ? '' : ` (측정 오류 ${pct1(m.r[0])}, ${pct1(m.r[1])})`}</code></p>`;
+          if (T.k8) top += `<p class="mform"><span class="k">01 + 10</span><code id="wr">${big(T.k8[1] + T.k8[2])}번 (${pct1((T.k8[1] + T.k8[2]) / T.kn)})</code></p>`;
+        }
+      }
       if (d11) {
         const last = T.g8[T.g8.length - 1];
         if (last && isM(last)) {
@@ -3439,10 +3618,11 @@ footer p { margin: 0; }
         const dt = det4(d.v);
         top += `<p class="mform"><span class="k">a·d − b·c</span><code id="det">${num(dt, 3)} → ${Math.abs(dt) > 1e-9 ? '얽힌 상태' : '곱 상태'}</code></p>`;
       }
-      $('g2Draw').hidden = d11 ? i !== 2 : d10 ? !(i === 0 || i === 3) : (d9 || i !== 3);
+      $('g2Draw').hidden = d12 ? true : d11 ? i !== 2 : d10 ? !(i === 0 || i === 3) : (d9 || i !== 3);
       const wait = wait8();
       G2ALL.forEach(g => { $('g2' + g).disabled = wait; });
       $('g2Rule').textContent = wait ? '먼저 위에서 예측을 골라 주세요.'
+        : d12 ? (i === 0 ? 'CZ는 장비가 바로 아는 게이트예요.' : i === 3 ? 'CNOT(0→1)을 짝수 개 더 걸면 벨 상태 그대로예요.' : '측정 버튼으로 결과를 모아 보세요.')
         : d11 ? (i === 0 ? '벨 상태를 만든 뒤 "0번만 측정"을 눌러 보세요.' : i === 1 ? '되돌리기로 측정을 취소하면 다시 측정해 볼 수 있어요.' : 'CNOT 0→2는 0번이 제어, 2번이 타깃이에요.')
         : d10 ? (i === 2 ? 'a·d − b·c가 0이면 곱 상태, 아니면 얽힌 상태예요.' : i === 1 ? 'X를 먼저 건 다음 H(0번), CNOT(0→1) 순서로 걸어 보세요.' : '회로를 만든 뒤 1,000번 측정해 보세요.')
         : d9 ? (i === 1 ? 'CNOT 0→1은 0번이 제어, 1→0은 1번이 제어예요.' : i === 2 ? 'CZ는 |11> 칸의 부호만 뒤집어요.' : 'SWAP은 두 큐비트를 맞바꿔요.')
@@ -3523,6 +3703,7 @@ footer p { margin: 0; }
     day = n; S = P[n]; LV = LEVELS[n];
     T = freshT();
     if (day === 2 && S.stage === 3) T.ph = 90;
+    if (day === 12 && S.stage >= 1 && S.stage <= 3) T.g8 = ['H0', 'C01'];
   }
   const blockedHint = n => `Daily ${n} · ${DAYS[n - 1]}. ${n <= BUILT ? `Daily ${n - 1} 클리어 후에 열려요.` : '아직 준비 중이에요.'}`;
   function setView(v, n) {
@@ -3636,6 +3817,12 @@ footer p { margin: 0; }
   $('g2Undo').addEventListener('click', () => g8act('undo'));
   $('g2Clear').addEventListener('click', () => g8act('clear'));
   $('g2Draw').addEventListener('click', draw8);
+  $('ctlD12').addEventListener('click', e => {
+    const b = e.target.closest('[data-sh], [data-nz]');
+    if (!b || b.disabled) return;
+    if (b.dataset.nz) { T.nz = b.dataset.nz; T.k8 = null; T.note = ''; render(true); return; }
+    draw12(Number(b.dataset.sh));
+  });
   $('ctlPhase').addEventListener('click', e => {
     const b = e.target.closest('[data-pg]');
     if (!b || b.disabled) return;
@@ -3732,13 +3919,14 @@ footer p { margin: 0; }
       if (['Z', 'S', 'T'].includes(data.T.pg)) T.pg = data.T.pg;
       T.tg = clamp(Math.round(Number(data.T.tg)) || 0, 0, TARGETS6.length - 1);
       T.t1 = clamp(Math.round(Number(data.T.t1)) || 0, 0, keptDay === 9 ? 1 : 2); T.t0 = clamp(Math.round(Number(data.T.t0)) || 0, 0, keptDay === 9 ? 1 : 2);
-      T.g8 = (Array.isArray(data.T.g8) ? data.T.g8 : []).filter(g => (G2ALL.includes(g) && g !== 'M0') || isM(g)).slice(0, 8);
+      T.g8 = (Array.isArray(data.T.g8) ? data.T.g8 : []).filter(g => (G2ALL.includes(g) && g !== 'M0') || isM(g)).slice(0, keptDay === 12 ? 22 : 8);
+      if (['off', 'good', 'bad'].includes(data.T.nz)) T.nz = data.T.nz;
     }
     if (r.blocked) $('dayHint').textContent = blockedHint(r.blocked);
     render(true);
   }
   const hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(() => ({ P, day, T: { deg: T.deg, circuit: T.circuit, x: T.x, y: T.y, rot: T.rot, ph: T.ph, p: T.p, a10: T.a10, sgn: T.sgn, nx: T.nx, ny: T.ny, bq: T.bq, guess: T.guess, gt: T.gt, st: T.st, dm: T.dm, um: T.um, tr: T.tr, cj: T.cj, pg: T.pg, tg: T.tg, t1: T.t1, t0: T.t0, g8: T.g8 } }));
+  if (hot && hot.snapshot) hot.snapshot(() => ({ P, day, T: { deg: T.deg, circuit: T.circuit, x: T.x, y: T.y, rot: T.rot, ph: T.ph, p: T.p, a10: T.a10, sgn: T.sgn, nx: T.nx, ny: T.ny, bq: T.bq, guess: T.guess, gt: T.gt, st: T.st, dm: T.dm, um: T.um, tr: T.tr, cj: T.cj, pg: T.pg, tg: T.tg, t1: T.t1, t0: T.t0, g8: T.g8, nz: T.nz } }));
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
 </script>
