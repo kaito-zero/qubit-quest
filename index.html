@@ -267,6 +267,12 @@ button { font: inherit; color: inherit; }
 .kron { margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #ctlD12 { display: grid; gap: 10px; }
+.cells13 { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cw, 44px), 1fr)); gap: 3px; margin: 10px 0 4px; }
+.cells13 span { display: flex; align-items: center; justify-content: center; min-height: var(--cw, 44px); border-radius: 4px; background: var(--line); font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+.cells13.tiny span { min-height: 7px; border-radius: 1px; }
+.mem13 { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.mem13 li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); }
+.mem13 li.no { opacity: .55; text-decoration: line-through; }
 #ctlD12 .g2 { grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr)); }
 #ctlD12 .g2 button { white-space: nowrap; }
 @media (max-width: 380px) {
@@ -391,7 +397,7 @@ footer p { margin: 0; }
     </div>
     <div class="journey panel">
       <h2>Daily 1부터 Daily 30까지</h2>
-      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 13부터는 준비되는 대로 추가돼요.</p>
+      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 14부터는 준비되는 대로 추가돼요.</p>
       <div id="weeks"></div>
     </div>
   </section>
@@ -674,6 +680,8 @@ footer p { margin: 0; }
           <button type="button" class="btn" id="g2CZ" data-g2="CZ" hidden>CZ</button>
           <button type="button" class="btn" id="g2SW" data-g2="SW" hidden>SWAP</button>
           <button type="button" class="btn" id="g2C02" data-g2="C02" hidden>CNOT 0→2</button>
+          <button type="button" class="btn" id="g2X2" data-g2="X2" hidden>2번에 X</button>
+          <button type="button" class="btn" id="g2H2" data-g2="H2" hidden>2번에 H</button>
           <button type="button" class="btn" id="g2C12" data-g2="C12" hidden>CNOT 1→2</button>
           <button type="button" class="btn" id="g2M0" data-g2="M0" hidden>0번만 측정</button>
         </div>
@@ -683,6 +691,15 @@ footer p { margin: 0; }
         </div>
         <p class="rule" id="g2Rule" aria-live="polite"></p>
         <button type="button" class="btn primary" id="g2Draw" hidden>1,000번 측정하기</button>
+      </div>
+      <div class="ctl" id="ctlD13" hidden>
+        <label for="n13r">큐비트 수 <span class="mono" id="n13t">1개</span></label>
+        <div class="slide plain">
+          <button type="button" class="btn small" id="n13Down" aria-label="큐비트 하나 빼기">−</button>
+          <input type="range" id="n13r" min="1" max="10" step="1" value="1">
+          <button type="button" class="btn small" id="n13Up" aria-label="큐비트 하나 더하기">+</button>
+        </div>
+        <p class="rule" id="n13Rule"></p>
       </div>
       <div class="ctl" id="ctlD12" hidden>
         <span class="lbl" id="nzLabel">큐비트 고르기</span>
@@ -743,7 +760,7 @@ footer p { margin: 0; }
 
   </main>
 
-  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 12까지 만들어져 있어요.</p></footer>
+  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 13까지 만들어져 있어요.</p></footer>
 </div>
 
 <script>
@@ -753,8 +770,8 @@ footer p { margin: 0; }
   const hide = (el, off) => { if (off) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); };
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const SQ = Math.SQRT1_2, RAD = Math.PI / 180;
-  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1', 12: 'qubit-quest-d12-v1' };
-  const BUILT = 12;
+  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1', 12: 'qubit-quest-d12-v1', 13: 'qubit-quest-d13-v1' };
+  const BUILT = 13;
   const CX = 150, CY = 128, R = 88;
 
   const tidy = v => {
@@ -1178,8 +1195,8 @@ footer p { margin: 0; }
   const run8 = seq => seq.reduce(gate8, [1, 0, 0, 0]);
   const same4 = (a, b) => a.every((x, k) => Math.abs(x - b[k]) < 1e-9);
   const LAB4 = ['00', '01', '10', '11'];
-  const G2NAME = { X0: 'X(0번)', X1: 'X(1번)', H0: 'H(0번)', H1: 'H(1번)', C01: 'CNOT(0→1)', C10: 'CNOT(1→0)', CZ: 'CZ', SW: 'SWAP', C02: 'CNOT(0→2)', C12: 'CNOT(1→2)', M0: '0번 측정' };
-  const G2CODE = { X0: 'qc.x(0)', X1: 'qc.x(1)', H0: 'qc.h(0)', H1: 'qc.h(1)', C01: 'qc.cx(0, 1)', C10: 'qc.cx(1, 0)', CZ: 'qc.cz(0, 1)', SW: 'qc.swap(0, 1)', C02: 'qc.cx(0, 2)', C12: 'qc.cx(1, 2)' };
+  const G2NAME = { X0: 'X(0번)', X1: 'X(1번)', H0: 'H(0번)', H1: 'H(1번)', C01: 'CNOT(0→1)', C10: 'CNOT(1→0)', CZ: 'CZ', SW: 'SWAP', C02: 'CNOT(0→2)', C12: 'CNOT(1→2)', M0: '0번 측정', X2: 'X(2번)', H2: 'H(2번)' };
+  const G2CODE = { X0: 'qc.x(0)', X1: 'qc.x(1)', H0: 'qc.h(0)', H1: 'qc.h(1)', C01: 'qc.cx(0, 1)', C10: 'qc.cx(1, 0)', CZ: 'qc.cz(0, 1)', SW: 'qc.swap(0, 1)', C02: 'qc.cx(0, 2)', C12: 'qc.cx(1, 2)', X2: 'qc.x(2)', H2: 'qc.h(2)' };
   const G2ALL = Object.keys(G2NAME);
   const labN = (k, n) => k.toString(2).padStart(n, '0');
   const isM = g => /^M0:[01]$/.test(g);
@@ -1479,6 +1496,55 @@ footer p { margin: 0; }
     n1: false, n2: false, n3: false, l1: false, l2: false, l3: false,
     quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
 
+  /* ---------- Daily 13: n큐비트는 진폭 2^n개 ---------- */
+  const DEV13 = [['휴대폰 메모리', 8 * 2 ** 30], ['노트북 메모리', 16 * 2 ** 30], ['큰 서버', 2 ** 40], ['가장 큰 슈퍼컴퓨터 전체 메모리 (약 10 PB)', 10 * 2 ** 50]];
+  function bytes13(b) {
+    const u = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
+    let k = 0;
+    while (b >= 1024 && k < u.length - 1) { b /= 1024; k++; }
+    return b >= 1024 ? `2^${Math.round(Math.log2(b)) + 60} B` : `${big(Math.round(b * 10) / 10)} ${u[k]}`;
+  }
+  const kron13 = q => [2, 1, 0].map(p => (p === q ? 'H' : 'I')).join(' ⊗ ');
+  const STAGES13 = [
+    { name: '진폭은 2^n개',
+      intro: '큐비트가 n개면 나올 수 있는 결과가 2^n가지라서, 상태 벡터에도 진폭이 2^n개 있어요. 아래 슬라이더로 큐비트 수를 바꿔 보세요. 칸 하나가 진폭 하나예요.',
+      predict: { label: '큐비트를 하나 더하면 진폭 개수는?', key: 'e0', lock: f => f.eSeen,
+        opts: [['plus', '1개 늘어난다'], ['double', '2배가 된다'], ['square', '제곱이 된다']] },
+      goals: [
+        { text: '결과 예측하기', done: f => !!f.e0 },
+        { text: '3큐비트에서 <code>|000&gt;</code>부터 <code>|111&gt;</code>까지 8칸 보기', done: f => f.e1 },
+        { text: '10큐비트에서 진폭 개수 보기', done: f => f.e2 }] },
+    { name: '텐서곱으로 게이트 놓기',
+      intro: '3큐비트에서 한 큐비트에만 게이트를 걸면, 나머지 자리에는 아무것도 안 하는 I가 들어가요. 행렬은 왼쪽부터 2번, 1번, 0번 자리예요. 위에 마지막 게이트의 전체 행렬이 나와요.',
+      goals: [
+        { text: '0번에 H를 걸어 <code>I ⊗ I ⊗ H</code> 보기', done: f => f.k1 },
+        { text: '2번에 H를 걸어 <code>H ⊗ I ⊗ I</code> 보기', done: f => f.k2 },
+        { text: '세 큐비트 모두에 H를 걸어 8칸이 모두 같은 상태 만들기', done: f => f.k3 }] },
+    { name: '메모리는 2배씩',
+      intro: '컴퓨터는 복소수 하나를 16바이트로 저장해요. 그래서 상태 벡터는 16 × 2^n 바이트예요. 큐비트 수를 늘리면서 어디까지 담을 수 있는지 보세요.',
+      goals: [
+        { text: '노트북(16 GB)에 담기는 가장 큰 큐비트 수 찾기', done: f => f.m1 },
+        { text: '큐비트를 하나 더해서 노트북을 넘는 것 보기', done: f => f.m2 },
+        { text: '슈퍼컴퓨터로도 담기 어려운 50큐비트 보기', done: f => f.m3 }] },
+    { name: 'Daily 13 보스',
+      intro: '배운 내용을 확인하는 문제 다섯 개예요. 모두 맞히면 Daily 13 클리어예요.',
+      goals: [{ text: '문제 5개 모두 맞히기', done: f => f.quiz }] }
+  ];
+  const QUIZ13 = [
+    { q: '큐비트 4개의 상태 벡터에 진폭은 몇 개일까요?', opts: ['4개', '8개', '16개'], a: 2,
+      why: '2^4 = 16. 0000부터 1111까지 16가지 결과마다 진폭이 하나씩 있어요.' },
+    { q: '3큐비트에서 1번 큐비트에만 H를 거는 전체 행렬은?', opts: ['H ⊗ I ⊗ I', 'I ⊗ H ⊗ I', 'I ⊗ I ⊗ H'], a: 1,
+      why: '왼쪽부터 2번, 1번, 0번 자리예요. 1번은 가운데예요.' },
+    { q: '큐비트를 하나 더하면 상태 벡터의 메모리는?', opts: ['2배', '1.5배', '그대로'], a: 0,
+      why: '진폭 개수가 2^n에서 2^(n+1)로 2배가 돼요.' },
+    { q: '30큐비트 상태 벡터(복소수 하나 16바이트)는 대략?', opts: ['16 MB', '16 GB', '16 PB'], a: 1,
+      why: '16 × 2^30 바이트 = 16 GB. 노트북 메모리 정도예요.' },
+    { q: '양자컴퓨터의 50큐비트에 진폭이 2^50개 있어도, 한 번 측정하면?', opts: ['진폭을 전부 읽는다', '결과 하나만 나온다', '절반을 읽는다'], a: 1,
+      why: '측정하면 결과 하나로 정해져요(Daily 4). 그래서 간섭으로 답의 확률을 키우는 알고리즘이 필요해요.' }
+  ];
+  const fresh13 = () => ({ e0: '', eSeen: false, e1: false, e2: false, k1: false, k2: false, k3: false, m1: false, m2: false, m3: false,
+    quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
+
   const LEVELS = {
     1: { title: '큐비트와 측정', stages: STAGES1, quiz: QUIZ1, fresh: fresh1, touched: f => f.s0 > 0,
       learned: [
@@ -1575,7 +1641,15 @@ footer p { margin: 0; }
         '결과는 확률이라 측정 횟수가 적으면 비율이 크게 흔들린다. 이것은 노이즈가 아니다.',
         '노이즈 때문에 벨 상태인데도 01, 10이 섞인다. 큐비트마다 품질이 달라서 어느 큐비트를 쓰느냐가 중요하다.',
         '게이트가 많을수록 실수가 쌓인다. 실제 장비에서는 회로를 짧게 만드는 것이 중요하다.'],
-      next: 'Daily 13은 n큐비트 시뮬레이터예요. 아직 준비 중이에요.' }
+      next: 'Daily 13이 열렸어요. n큐비트 시뮬레이터예요.' },
+    13: { title: 'n큐비트 시뮬레이터', stages: STAGES13, quiz: QUIZ13, fresh: fresh13, touched: f => !!f.e0 || f.k1,
+      learned: [
+        'n큐비트 상태에는 진폭이 2^n개 있다. 큐비트 하나마다 2배가 된다.',
+        '한 큐비트에만 게이트를 걸 때 전체 행렬은 I ⊗ ... ⊗ U ⊗ ... ⊗ I다. 왼쪽부터 큰 번호 큐비트 자리다.',
+        '복소수 하나가 16바이트라 30큐비트면 16 GB, 50큐비트면 16 PB가 필요하다.',
+        '그래서 큰 양자 회로는 고전 컴퓨터로 시뮬레이션하기가 지수적으로 어려워진다.',
+        '진폭이 많아도 측정하면 결과 하나만 나온다. 이득을 보려면 간섭을 쓰는 알고리즘이 필요하다.'],
+      next: 'Daily 14는 2주 차 복습이에요. 아직 준비 중이에요.' }
   };
 
   const WEEKS = ['1주 · 한 큐비트', '2주 · 여러 큐비트와 얽힘', '3주 · 회로와 프로토콜', '4주 · 첫 알고리즘', '5주 · 다음 알고리즘'];
@@ -1593,12 +1667,12 @@ footer p { margin: 0; }
   const LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>';
 
   /* ---------- progress: one record per day, plus what is on screen right now ---------- */
-  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() }, 12: { stage: 0, f: fresh12() } };
+  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() }, 12: { stage: 0, f: fresh12() }, 13: { stage: 0, f: fresh13() } };
   let day = 1, S = P[1], LV = LEVELS[1];
   const freshT = () => ({ deg: 0, circuit: [], tape: [], counts: null, note: '', rule: '',
     wrong: LV.quiz.map(() => []), x: 2, y: 1, rot: 0, ph: 0, p: 50, a10: 10, sgn: 1, nx: 2, ny: 1, normed: false,
     bq: 0, guess: 500, runs: {}, col: null, rep: 0, mid: false,
-    gt: 'Z', st: 0, dm: 0, tr: false, cj: false, um: 0, uc: false, pg: 'Z', tg: 0, t1: 0, t0: 0, g8: [], k8: null, kn: 1000, nz: 'good', h100: [] });
+    gt: 'Z', st: 0, dm: 0, tr: false, cj: false, um: 0, uc: false, pg: 'Z', tg: 0, t1: 0, t0: 0, g8: [], k8: null, kn: 1000, nz: 'good', h100: [], n13: 1 });
   let T = freshT();
   let view = 'home';
 
@@ -2233,6 +2307,7 @@ footer p { margin: 0; }
     T.wrong = keepWrong;
     if (day === 2 && i === 3) T.ph = 90;
     if (day === 12 && i >= 1 && i <= 3) T.g8 = ['H0', 'C01'];
+    if (day === 13) T.n13 = i === 2 ? 10 : 1;
     render(true);
     const h = $('stageName');
     if (h && h.scrollIntoView) { h.focus({ preventScroll: true }); $('mission').scrollIntoView({ block: 'start' }); }
@@ -2367,6 +2442,7 @@ footer p { margin: 0; }
   /* ---------- Daily 8 actions ---------- */
   function d8() {
     if (day === 11) { const v = runN(T.g8, S.stage === 2 ? 3 : 2); return { v, p: v.map(x => x * x) }; }
+    if (day === 13) { const v = runN(T.g8, 3); return { v, p: v.map(x => x * x) }; }
     const inp = kron2(ONE8[T.t1], ONE8[T.t0]);
     const v = S.stage === 0 && day <= 9 ? (day === 9 ? gate8(inp, 'C01') : inp) : run8(T.g8);
     return { v, p: v.map(x => x * x) };
@@ -2487,7 +2563,34 @@ footer p { margin: 0; }
     T.note = say.join('');
     render();
   }
+  function note13() {
+    const f = S.f, g = T.g8, v = d8().v, last = g[g.length - 1], say = [];
+    if (last === 'H0') { f.k1 = true; say.push('0번은 오른쪽 끝 자리라 I ⊗ I ⊗ H예요. 8x8 행렬이에요.'); }
+    if (last === 'H2') { f.k2 = true; say.push('2번은 왼쪽 끝 자리라 H ⊗ I ⊗ I예요.'); }
+    if (last === 'H1') say.push('1번은 가운데라 I ⊗ H ⊗ I예요.');
+    if (v.every(x => Math.abs(x - SQ / 2) < 1e-9)) { f.k3 = true; say.push('8칸이 모두 0.354(확률 12.5%)예요. 게이트 3번으로 진폭 8개를 한꺼번에 바꿨어요. 큐비트가 n개면 H n번으로 2^n칸이 모두 같아져요.'); }
+    T.note = say.map(t => `<p>${t}</p>`).join('');
+  }
+  function set13(n) {
+    const f = S.f, i = S.stage, prev = T.n13;
+    T.n13 = clamp(n, 1, i === 0 ? 10 : 60);
+    const say = [];
+    if (i === 0) {
+      if (!f.eSeen && T.n13 !== prev) { f.eSeen = true; say.push(f.e0 === 'double' ? '예측이 맞았어요.' : '예측과 달라요. 큐비트 하나마다 2배예요.'); }
+      if (T.n13 === 3) { f.e1 = true; say.push('|000>부터 |111>까지 8칸이에요. Daily 11의 GHZ 판이 이 8칸이었어요.'); }
+      if (T.n13 === 10) { f.e2 = true; say.push('큐비트 10개에 진폭이 1,024개예요. 칸이 너무 작아져서 이름은 생략했어요.'); }
+      if (T.n13 !== prev && !say.length) say.push(`큐비트 ${T.n13}개, 진폭 ${big(2 ** T.n13)}개. 하나 늘 때마다 2배예요.`);
+    } else {
+      const b = 16 * 2 ** T.n13;
+      if (T.n13 === 30) { f.m1 = true; say.push('30큐비트면 16 GB, 노트북 메모리에 딱 맞아요.'); }
+      if (T.n13 === 31 && f.m1) { f.m2 = true; say.push('큐비트 하나 더했을 뿐인데 32 GB, 노트북을 넘었어요.'); }
+      if (T.n13 >= 50) { f.m3 = true; say.push(`${T.n13}큐비트면 ${bytes13(b)}예요. 가장 큰 슈퍼컴퓨터 메모리로도 담기 어려워요. 양자컴퓨터는 큐비트 ${T.n13}개로 이 상태를 그냥 가지고 있어요.`); }
+    }
+    T.note = say.map(t => `<p>${t}</p>`).join('');
+    render();
+  }
   function note8() {
+    if (day === 13) { note13(); return; }
     if (day === 12) { note12(); return; }
     if (day === 11) { note11(); return; }
     if (day === 9) { note9(); return; }
@@ -3032,8 +3135,18 @@ footer p { margin: 0; }
     }
     return lines.join('\n');
   }
+  function codeText13() {
+    const i = S.stage, n = T.n13;
+    if (i === 1) return ['from qiskit import QuantumCircuit', 'from qiskit.quantum_info import Statevector', '', 'qc = QuantumCircuit(3)', ...T.g8.map(g => G2CODE[g]),
+      '', `# 약 [${d8().v.map(x => num(x, 3)).join(', ')}]`, 'print(Statevector(qc).data.real.round(3))'].join('\n');
+    if (i === 0) return ['import numpy as np', '', `n = ${n}`, 'psi = np.zeros(2 ** n, dtype=complex)', 'psi[0] = 1  # |00...0>', '',
+      `print(len(psi))  # ${big(2 ** n)}`, ...(n <= 4 ? [`print([format(k, '0${n}b') for k in range(2 ** n)])`] : [])].join('\n');
+    return ['import numpy as np', '', `n = ${n}`, '# 복소수 하나 = 16바이트', 'nbytes = 16 * 2 ** n', `print(f"{nbytes:,} 바이트")  # ${bytes13(16 * 2 ** n)}`,
+      ...(n <= 24 ? ['psi = np.zeros(2 ** n, dtype=complex)', 'print(psi.nbytes == nbytes)  # True'] : ['# 실제로 만들면 메모리가 부족할 수 있어요'])].join('\n');
+  }
   function codeText8() {
     const i = S.stage, d = d8();
+    if (day === 13) return codeText13();
     if (day === 12) return codeText12();
     if (day === 11) return codeText11();
     if (day === 10) {
@@ -3547,14 +3660,45 @@ footer p { margin: 0; }
     $('code').textContent = codeText7();
   }
 
-  const DAY8_ONLY = ['ctlTen', 'ctlG2', 'ctlD12'];
+  const DAY8_ONLY = ['ctlTen', 'ctlG2', 'ctlD12', 'ctlD13'];
+  function boardD13(i) {
+    const f = S.f, n = T.n13, wait = i === 0 && !f.e0;
+    hide($('dial'), true); hide($('viz'), true);
+    $('kv').hidden = true;
+    ['ctlSlider', 'ctlXY', 'ctlRot', 'ctlPh', 'ctlProb', 'ctlAmp', 'ctlNorm', 'ctlMul', 'ctlDag', 'ctlUni', 'ctlPhase', 'ctlTarget', 'ctlGates', 'ctlDraws', 'ctlTen', 'ctlG2', 'ctlD12']
+      .concat(DAY4_ONLY).forEach(id => { $(id).hidden = true; });
+    ['stateRow', 'ketLine', 'rowP0', 'rowP1', 'sumLine'].forEach(id => { $(id).hidden = true; });
+    $('ctlD13').hidden = false;
+    const r = $('n13r'), max = i === 0 ? 10 : 60;
+    r.max = String(max); r.value = String(n); r.disabled = wait;
+    $('n13Down').disabled = wait || n <= 1; $('n13Up').disabled = wait || n >= max;
+    $('n13t').textContent = `${n}개`;
+    $('n13Rule').textContent = wait ? '먼저 위에서 예측을 골라 주세요.' : i === 0 ? '−, + 버튼이나 슬라이더로 바꿔요.' : '50 근처까지 올려 보세요.';
+    let html = `<p class="mform"><span class="k">큐비트</span><code id="nq13">${n}개</code></p><p class="mform"><span class="k">진폭 개수</span><code id="amp13">2^${n} = ${(2n ** BigInt(n)).toLocaleString('en-US')}개</code></p>`;
+    if (i === 0) {
+      const N = 2 ** n, cw = n <= 3 ? 52 : n <= 5 ? 34 : n <= 7 ? 14 : 7;
+      html += `<div class="cells13${n > 5 ? ' tiny' : ''}" id="cells13" style="--cw:${cw}px" role="img" aria-label="진폭 ${big(N)}칸">` +
+        Array.from({ length: N }, (_, k) => `<span>${n <= 5 ? labN(k, n) : ''}</span>`).join('') + '</div>';
+    } else {
+      const b = 16 * 2 ** n;
+      html += `<p class="mform"><span class="k">상태 벡터</span><code id="mem13">16 × 2^${n} = ${bytes13(b)}</code></p><ul class="mem13" id="dev13">` +
+        DEV13.map(([name, cap]) => `<li class="${b <= cap ? 'ok' : 'no'}"><span>${name}</span><span>${b <= cap ? '담을 수 있음' : '부족'}</span></li>`).join('') + '</ul>';
+    }
+    $('mboard').hidden = false;
+    $('mboard').innerHTML = html;
+    renderResult(i, false);
+    $('codeTitle').textContent = '같은 계산을 파이썬으로';
+    $('codeLead').textContent = '지금 화면의 계산을 파이썬 코드로 쓰면 이렇게 돼요.';
+    $('code').textContent = codeText13();
+  }
   function boardD8(i) {
     const d = d8(), f = S.f;
     const mark = (root, attr, val) => $(root).querySelectorAll(`[${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(val))));
     hide($('dial'), true); hide($('viz'), true);
     $('kv').hidden = true;
     ['ctlSlider', 'ctlXY', 'ctlRot', 'ctlPh', 'ctlProb', 'ctlAmp', 'ctlNorm', 'ctlMul', 'ctlDag', 'ctlUni', 'ctlPhase', 'ctlTarget', 'ctlGates', 'ctlDraws'].concat(DAY4_ONLY).forEach(id => { $(id).hidden = true; });
-    const ten = i === 0 && day <= 9, d10 = day === 10, d11 = day === 11, d12 = day === 12;
+    const ten = i === 0 && day <= 9, d10 = day === 10, d11 = day === 11, d12 = day === 12, d13 = day === 13;
+    $('ctlD13').hidden = true;
     $('ctlD12').hidden = !(d12 && i >= 1);
     if (d12) {
       $('nzRow').hidden = i !== 2; $('nzLabel').hidden = i !== 2;
@@ -3564,7 +3708,8 @@ footer p { margin: 0; }
     $('ctlTen').hidden = !ten; $('ctlG2').hidden = ten;
     const d9 = day === 9;
     $('ctlTen').querySelectorAll('[data-t1="2"], [data-t0="2"]').forEach(b2 => { b2.hidden = d9; });
-    const shown = d12 ? (i === 0 ? ['X0', 'H0', 'C01', 'CZ'] : ['X0', 'H0', 'C01'])
+    const shown = d13 ? ['X0', 'X1', 'X2', 'H0', 'H1', 'H2']
+      : d12 ? (i === 0 ? ['X0', 'H0', 'C01', 'CZ'] : ['X0', 'H0', 'C01'])
       : d11 ? (i === 2 ? ['X0', 'H0', 'C01', 'C02', 'C12', 'M0'] : i === 0 ? ['X0', 'X1', 'H0', 'C01', 'M0'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'M0'])
       : d10 ? (i === 0 || i === 1 ? ['X0', 'X1', 'H0', 'C01'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'CZ'])
       : d9 ? (i === 1 ? ['X0', 'X1', 'C01', 'C10'] : i === 2 ? ['X0', 'X1', 'H0', 'H1', 'CZ'] : ['X0', 'X1', 'H0', 'C01', 'C10', 'SW'])
@@ -3591,6 +3736,10 @@ footer p { margin: 0; }
       if (d9) top = `<p class="mform"><span class="k">CNOT 0→1</span><code id="c8">입력 |${LAB4[2 * T.t1 + T.t0]}&gt; → 출력 ${esc(ket8(d.v))}</code></p>`;
     } else {
       top = `<p class="mform"><span class="k">회로</span><code id="c8">${T.g8.length ? T.g8.map(gName).join(' → ') : `|${'0'.repeat(nq)}&gt;에서 시작`}</code></p>`;
+      if (d13) {
+        const last = [...T.g8].reverse().find(g => /^[XH][012]$/.test(g));
+        top += `<p class="mform"><span class="k">전체 행렬</span><code id="kr13">${last ? `${kron13(Number(last[1])).replace('H', last[0])} (8x8)` : '아직 없음'}</code></p>`;
+      }
       if (d12) {
         if (i === 0) {
           const tp = tp12(T.g8);
@@ -3622,6 +3771,7 @@ footer p { margin: 0; }
       const wait = wait8();
       G2ALL.forEach(g => { $('g2' + g).disabled = wait; });
       $('g2Rule').textContent = wait ? '먼저 위에서 예측을 골라 주세요.'
+        : d13 ? '2번에 H는 왼쪽 끝 자리예요.'
         : d12 ? (i === 0 ? 'CZ는 장비가 바로 아는 게이트예요.' : i === 3 ? 'CNOT(0→1)을 짝수 개 더 걸면 벨 상태 그대로예요.' : '측정 버튼으로 결과를 모아 보세요.')
         : d11 ? (i === 0 ? '벨 상태를 만든 뒤 "0번만 측정"을 눌러 보세요.' : i === 1 ? '되돌리기로 측정을 취소하면 다시 측정해 볼 수 있어요.' : 'CNOT 0→2는 0번이 제어, 2번이 타깃이에요.')
         : d10 ? (i === 2 ? 'a·d − b·c가 0이면 곱 상태, 아니면 얽힌 상태예요.' : i === 1 ? 'X를 먼저 건 다음 H(0번), CNOT(0→1) 순서로 걸어 보세요.' : '회로를 만든 뒤 1,000번 측정해 보세요.')
@@ -3687,7 +3837,7 @@ footer p { margin: 0; }
     if (day !== 6) DAY6_ONLY.forEach(id => { $(id).hidden = true; });
     if (day !== 5 && day !== 7 && day < 8) $('mboard').hidden = true;
     if (day < 8) DAY8_ONLY.forEach(id => { $(id).hidden = true; });
-    if (day === 1) boardD1(i, snap); else if (day === 2) boardD2(i); else if (day === 3) boardD3(i, snap); else if (day === 4) boardD4(i, snap); else if (day === 5) boardD5(i); else if (day === 6) boardD6(i); else if (day === 7) boardD7(i); else boardD8(i);
+    if (day === 1) boardD1(i, snap); else if (day === 2) boardD2(i); else if (day === 3) boardD3(i, snap); else if (day === 4) boardD4(i, snap); else if (day === 5) boardD5(i); else if (day === 6) boardD6(i); else if (day === 7) boardD7(i); else if (day === 13 && i !== 1) boardD13(i); else boardD8(i);
   }
 
   /* ---------- views: the start screen, and each day at #daily-N ---------- */
@@ -3704,6 +3854,7 @@ footer p { margin: 0; }
     T = freshT();
     if (day === 2 && S.stage === 3) T.ph = 90;
     if (day === 12 && S.stage >= 1 && S.stage <= 3) T.g8 = ['H0', 'C01'];
+    if (day === 13) T.n13 = S.stage === 2 ? 10 : 1;
   }
   const blockedHint = n => `Daily ${n} · ${DAYS[n - 1]}. ${n <= BUILT ? `Daily ${n - 1} 클리어 후에 열려요.` : '아직 준비 중이에요.'}`;
   function setView(v, n) {
@@ -3817,6 +3968,9 @@ footer p { margin: 0; }
   $('g2Undo').addEventListener('click', () => g8act('undo'));
   $('g2Clear').addEventListener('click', () => g8act('clear'));
   $('g2Draw').addEventListener('click', draw8);
+  $('n13r').addEventListener('input', e => set13(Number(e.target.value)));
+  $('n13Down').addEventListener('click', () => set13(T.n13 - 1));
+  $('n13Up').addEventListener('click', () => set13(T.n13 + 1));
   $('ctlD12').addEventListener('click', e => {
     const b = e.target.closest('[data-sh], [data-nz]');
     if (!b || b.disabled) return;
@@ -3921,12 +4075,13 @@ footer p { margin: 0; }
       T.t1 = clamp(Math.round(Number(data.T.t1)) || 0, 0, keptDay === 9 ? 1 : 2); T.t0 = clamp(Math.round(Number(data.T.t0)) || 0, 0, keptDay === 9 ? 1 : 2);
       T.g8 = (Array.isArray(data.T.g8) ? data.T.g8 : []).filter(g => (G2ALL.includes(g) && g !== 'M0') || isM(g)).slice(0, keptDay === 12 ? 22 : 8);
       if (['off', 'good', 'bad'].includes(data.T.nz)) T.nz = data.T.nz;
+      if (keptDay === 13) T.n13 = clamp(Math.round(Number(data.T.n13)) || 1, 1, S.stage === 2 ? 60 : 10);
     }
     if (r.blocked) $('dayHint').textContent = blockedHint(r.blocked);
     render(true);
   }
   const hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(() => ({ P, day, T: { deg: T.deg, circuit: T.circuit, x: T.x, y: T.y, rot: T.rot, ph: T.ph, p: T.p, a10: T.a10, sgn: T.sgn, nx: T.nx, ny: T.ny, bq: T.bq, guess: T.guess, gt: T.gt, st: T.st, dm: T.dm, um: T.um, tr: T.tr, cj: T.cj, pg: T.pg, tg: T.tg, t1: T.t1, t0: T.t0, g8: T.g8, nz: T.nz } }));
+  if (hot && hot.snapshot) hot.snapshot(() => ({ P, day, T: { deg: T.deg, circuit: T.circuit, x: T.x, y: T.y, rot: T.rot, ph: T.ph, p: T.p, a10: T.a10, sgn: T.sgn, nx: T.nx, ny: T.ny, bq: T.bq, guess: T.guess, gt: T.gt, st: T.st, dm: T.dm, um: T.um, tr: T.tr, cj: T.cj, pg: T.pg, tg: T.tg, t1: T.t1, t0: T.t0, g8: T.g8, nz: T.nz, n13: T.n13 } }));
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
 </script>
