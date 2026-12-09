@@ -250,7 +250,7 @@ button { font: inherit; color: inherit; }
 
 /* Daily 8: four amplitudes of two qubits. Qubit 0 is the right-hand letter, tinted teal; qubit 1 the left, tinted rose */
 .amp4 { display: grid; gap: 8px; }
-.a4 { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 5.2em; align-items: center; gap: 4px 10px; }
+.a4 { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) minmax(5.2em, auto); align-items: center; gap: 4px 10px; }
 .a4 .kk { font-family: var(--font-mono); font-size: 17px; font-weight: 600; white-space: nowrap; }
 .a4 .q1 { color: var(--one); }
 .a4 .q0 { color: var(--zero); }
@@ -263,7 +263,7 @@ button { font: inherit; color: inherit; }
 .qkey .q1 { color: var(--one); font-weight: 600; }
 .qkey .q0 { color: var(--zero); font-weight: 600; }
 .qkey .q2, .a4 .q2 { color: var(--good); font-weight: 600; }
-.amp4.n3 .a4 { grid-template-columns: 4.2em minmax(0, 1fr) 5.2em; }
+.amp4.n3 .a4 { grid-template-columns: 4.2em minmax(0, 1fr) minmax(5.2em, auto); }
 .kron { margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #ctlD12 { display: grid; gap: 10px; }
@@ -397,7 +397,7 @@ footer p { margin: 0; }
     </div>
     <div class="journey panel">
       <h2>Daily 1부터 Daily 30까지</h2>
-      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 14부터는 준비되는 대로 추가돼요.</p>
+      <p class="hint" id="dayHint" aria-live="polite">앞의 판을 클리어하면 다음 판이 열려요. Daily 15부터는 준비되는 대로 추가돼요.</p>
       <div id="weeks"></div>
     </div>
   </section>
@@ -760,7 +760,7 @@ footer p { margin: 0; }
 
   </main>
 
-  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 13까지 만들어져 있어요.</p></footer>
+  <footer><p>공부한 내용이 하루에 한 판씩 추가돼요. 지금은 Daily 14까지 만들어져 있어요.</p></footer>
 </div>
 
 <script>
@@ -770,8 +770,8 @@ footer p { margin: 0; }
   const hide = (el, off) => { if (off) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); };
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const SQ = Math.SQRT1_2, RAD = Math.PI / 180;
-  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1', 12: 'qubit-quest-d12-v1', 13: 'qubit-quest-d13-v1' };
-  const BUILT = 13;
+  const KEYS = { 1: 'qubit-quest-v1', 2: 'qubit-quest-d2-v1', 3: 'qubit-quest-d3-v1', 4: 'qubit-quest-d4-v1', 5: 'qubit-quest-d5-v1', 6: 'qubit-quest-d6-v1', 7: 'qubit-quest-d7-v1', 8: 'qubit-quest-d8-v1', 9: 'qubit-quest-d9-v1', 10: 'qubit-quest-d10-v1', 11: 'qubit-quest-d11-v1', 12: 'qubit-quest-d12-v1', 13: 'qubit-quest-d13-v1', 14: 'qubit-quest-d14-v1' };
+  const BUILT = 14;
   const CX = 150, CY = 128, R = 88;
 
   const tidy = v => {
@@ -1545,6 +1545,41 @@ footer p { margin: 0; }
   const fresh13 = () => ({ e0: '', eSeen: false, e1: false, e2: false, k1: false, k2: false, k3: false, m1: false, m2: false, m3: false,
     quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
 
+  /* ---------- Daily 14: 2주 차 복습. Build target states on 2 and 3 qubits ---------- */
+  const TG14 = [
+    [['p1', '0.707|00> - 0.707|11>', [SQ, 0, 0, -SQ], '벨 상태 Φ-예요. Φ+에서 |11> 쪽 부호만 바뀌었어요.'],
+     ['p2', '0.707|01> + 0.707|10>', [0, SQ, SQ, 0], '벨 상태 Ψ+예요. 두 큐비트가 항상 반대예요.'],
+     ['p3', '0.707|01> + 0.707|11>', [0, SQ, 0, SQ], '0번은 |1>, 1번은 |+>인 곱 상태예요. a·d − b·c = 0이에요.']],
+    [['r1', '0.707|000> + 0.707|111>', [SQ, 0, 0, 0, 0, 0, 0, SQ], 'GHZ 상태예요. 세 큐비트가 항상 같아요.'],
+     ['r2', '0.707|000> + 0.707|110>', [SQ, 0, 0, 0, 0, 0, SQ, 0], '0번은 |0> 그대로, 1번과 2번만 벨 상태처럼 묶였어요.'],
+     ['r3', '8칸 모두 0.354', Array(8).fill(SQ / 2), '세 큐비트 모두 |+>인 곱 상태예요. 8칸이 모두 12.5%예요.']]
+  ];
+  const STAGES14 = [
+    { name: '두 큐비트 목표 만들기',
+      intro: '2주 차에 배운 텐서곱, CNOT, 벨 상태를 써서 목표 상태 세 개를 만들어 보세요. 순서는 상관없어요. 막히면 지우기로 다시 시작해요.',
+      goals: TG14[0].map(([k, t]) => ({ text: `<code>${t.replace(/>/g, '&gt;')}</code> 만들기`, done: f => f[k] })) },
+    { name: '세 큐비트 목표 만들기',
+      intro: '이번에는 큐비트 세 개예요. 이름은 왼쪽부터 2번, 1번, 0번 큐비트예요. CNOT의 제어와 타깃을 잘 골라 보세요.',
+      goals: TG14[1].map(([k, t]) => ({ text: `<code>${t.replace(/>/g, '&gt;')}</code> 만들기`, done: f => f[k] })) },
+    { name: 'Daily 14 보스',
+      intro: '2주 차 전체를 확인하는 문제 다섯 개예요. 모두 맞히면 Daily 14 클리어예요.',
+      goals: [{ text: '문제 5개 모두 맞히기', done: f => f.quiz }] }
+  ];
+  const QUIZ14 = [
+    { q: '<code>[a, b] ⊗ [c, d]</code>의 셋째 칸(<code>|10&gt;</code>)은?', opts: ['ad', 'bc', 'bd'], a: 1,
+      why: '[ac, ad, bc, bd] 순서예요. 셋째 칸은 1번이 1, 0번이 0인 bc예요.' },
+    { q: '<code>[0.5, 0.5, 0.5, 0.5]</code>는 어떤 상태일까요?', opts: ['곱 상태', '얽힌 상태', '정규화가 안 된 상태'], a: 0,
+      why: 'a·d − b·c = 0.25 − 0.25 = 0이라 곱 상태예요. |+> ⊗ |+>예요.' },
+    { q: '벨 상태 <code>|Ψ+&gt; = 0.707|01&gt; + 0.707|10&gt;</code>을 측정하면?', opts: ['00과 11만', '01과 10만', '네 가지 모두'], a: 1,
+      why: 'Ψ 상태는 두 큐비트가 항상 반대예요.' },
+    { q: 'GHZ 상태에서 0번만 측정해 0이 나오면 남은 상태는?', opts: ['|000>', '나머지 둘은 각자 반반', '|111>'], a: 0,
+      why: '0번이 0인 칸 중 진폭이 있는 것은 |000>뿐이에요. 나머지 둘도 0으로 정해져요.' },
+    { q: '실제 장비에서 벨 상태를 4,000번 돌렸더니 01이 43번 나왔어요. 이유는?', opts: ['샘플링 흔들림', '노이즈', '트랜스파일이 회로를 바꿔서'], a: 1,
+      why: '이상적인 벨 상태에서 01의 확률은 0이라 샘플링으로는 안 나와요. 트랜스파일은 같은 연산으로 바꿀 뿐이에요.' }
+  ];
+  const fresh14 = () => ({ p1: false, p2: false, p3: false, r1: false, r2: false, r3: false,
+    quiz: false, cleared: false, right: [false, false, false, false, false], mistakes: 0 });
+
   const LEVELS = {
     1: { title: '큐비트와 측정', stages: STAGES1, quiz: QUIZ1, fresh: fresh1, touched: f => f.s0 > 0,
       learned: [
@@ -1649,7 +1684,15 @@ footer p { margin: 0; }
         '복소수 하나가 16바이트라 30큐비트면 16 GB, 50큐비트면 16 PB가 필요하다.',
         '그래서 큰 양자 회로는 고전 컴퓨터로 시뮬레이션하기가 지수적으로 어려워진다.',
         '진폭이 많아도 측정하면 결과 하나만 나온다. 이득을 보려면 간섭을 쓰는 알고리즘이 필요하다.'],
-      next: 'Daily 14는 2주 차 복습이에요. 아직 준비 중이에요.' }
+      next: 'Daily 14가 열렸어요. 2주 차 복습이에요.' },
+    14: { title: '2주 차 복습', stages: STAGES14, quiz: QUIZ14, fresh: fresh14, touched: f => f.p1 || f.p2 || f.p3,
+      learned: [
+        '두 큐비트 상태는 텐서곱 [ac, ad, bc, bd]로 만들고, 오른쪽 글자가 0번 큐비트다.',
+        'CNOT은 제어가 1일 때만 타깃을 뒤집는다. H + CNOT이면 벨 상태가 된다.',
+        'a·d − b·c ≠ 0이면 얽힌 상태다. 얽힌 상태에서는 하나를 측정하면 나머지가 정해진다.',
+        '실제 장비에서는 노이즈 때문에 나오면 안 되는 결과가 섞인다. 큐비트 선택과 짧은 회로가 중요하다.',
+        '큐비트 하나마다 진폭이 2배라 큰 회로는 고전 컴퓨터로 시뮬레이션하기 어렵다.'],
+      next: 'Daily 15는 양자 회로 읽고 쓰기예요. 아직 준비 중이에요.' }
   };
 
   const WEEKS = ['1주 · 한 큐비트', '2주 · 여러 큐비트와 얽힘', '3주 · 회로와 프로토콜', '4주 · 첫 알고리즘', '5주 · 다음 알고리즘'];
@@ -1667,7 +1710,7 @@ footer p { margin: 0; }
   const LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>';
 
   /* ---------- progress: one record per day, plus what is on screen right now ---------- */
-  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() }, 12: { stage: 0, f: fresh12() }, 13: { stage: 0, f: fresh13() } };
+  const P = { 1: { stage: 0, f: fresh1() }, 2: { stage: 0, f: fresh2() }, 3: { stage: 0, f: fresh3() }, 4: { stage: 0, f: fresh4() }, 5: { stage: 0, f: fresh5() }, 6: { stage: 0, f: fresh6() }, 7: { stage: 0, f: fresh7() }, 8: { stage: 0, f: fresh8() }, 9: { stage: 0, f: fresh9() }, 10: { stage: 0, f: fresh10() }, 11: { stage: 0, f: fresh11() }, 12: { stage: 0, f: fresh12() }, 13: { stage: 0, f: fresh13() }, 14: { stage: 0, f: fresh14() } };
   let day = 1, S = P[1], LV = LEVELS[1];
   const freshT = () => ({ deg: 0, circuit: [], tape: [], counts: null, note: '', rule: '',
     wrong: LV.quiz.map(() => []), x: 2, y: 1, rot: 0, ph: 0, p: 50, a10: 10, sgn: 1, nx: 2, ny: 1, normed: false,
@@ -2443,6 +2486,7 @@ footer p { margin: 0; }
   function d8() {
     if (day === 11) { const v = runN(T.g8, S.stage === 2 ? 3 : 2); return { v, p: v.map(x => x * x) }; }
     if (day === 13) { const v = runN(T.g8, 3); return { v, p: v.map(x => x * x) }; }
+    if (day === 14) { const v = runN(T.g8, S.stage === 1 ? 3 : 2); return { v, p: v.map(x => x * x) }; }
     const inp = kron2(ONE8[T.t1], ONE8[T.t0]);
     const v = S.stage === 0 && day <= 9 ? (day === 9 ? gate8(inp, 'C01') : inp) : run8(T.g8);
     return { v, p: v.map(x => x * x) };
@@ -2589,7 +2633,17 @@ footer p { margin: 0; }
     T.note = say.map(t => `<p>${t}</p>`).join('');
     render();
   }
+  function note14() {
+    const f = S.f, v = d8().v, hit = (TG14[S.stage] || []).find(([, , t]) => sameN(v, t));
+    T.note = '';
+    if (!hit) return;
+    const first = !f[hit[0]];
+    f[hit[0]] = true;
+    const left = TG14[S.stage].filter(([k]) => !f[k]).length;
+    T.note = `<p>${first ? '목표 달성! ' : ''}${hit[3]}</p>` + (first && left ? `<p>남은 목표 ${left}개. 지우기를 누르고 다음 목표를 만들어 보세요.</p>` : '');
+  }
   function note8() {
+    if (day === 14) { note14(); return; }
     if (day === 13) { note13(); return; }
     if (day === 12) { note12(); return; }
     if (day === 11) { note11(); return; }
@@ -3146,6 +3200,8 @@ footer p { margin: 0; }
   }
   function codeText8() {
     const i = S.stage, d = d8();
+    if (day === 14) return ['from qiskit import QuantumCircuit', 'from qiskit.quantum_info import Statevector', '', `qc = QuantumCircuit(${i === 1 ? 3 : 2})`, ...T.g8.map(g => G2CODE[g]),
+      '', `# 약 [${d.v.map(x => num(x, 3)).join(', ')}]`, 'print(Statevector(qc).data.real.round(3))'].join('\n');
     if (day === 13) return codeText13();
     if (day === 12) return codeText12();
     if (day === 11) return codeText11();
@@ -3708,7 +3764,9 @@ footer p { margin: 0; }
     $('ctlTen').hidden = !ten; $('ctlG2').hidden = ten;
     const d9 = day === 9;
     $('ctlTen').querySelectorAll('[data-t1="2"], [data-t0="2"]').forEach(b2 => { b2.hidden = d9; });
-    const shown = d13 ? ['X0', 'X1', 'X2', 'H0', 'H1', 'H2']
+    const d14 = day === 14;
+    const shown = d14 ? (i === 1 ? ['X0', 'H0', 'H1', 'H2', 'C01', 'C02', 'C12'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'CZ'])
+      : d13 ? ['X0', 'X1', 'X2', 'H0', 'H1', 'H2']
       : d12 ? (i === 0 ? ['X0', 'H0', 'C01', 'CZ'] : ['X0', 'H0', 'C01'])
       : d11 ? (i === 2 ? ['X0', 'H0', 'C01', 'C02', 'C12', 'M0'] : i === 0 ? ['X0', 'X1', 'H0', 'C01', 'M0'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'M0'])
       : d10 ? (i === 0 || i === 1 ? ['X0', 'X1', 'H0', 'C01'] : ['X0', 'X1', 'H0', 'H1', 'C01', 'CZ'])
@@ -3736,6 +3794,10 @@ footer p { margin: 0; }
       if (d9) top = `<p class="mform"><span class="k">CNOT 0→1</span><code id="c8">입력 |${LAB4[2 * T.t1 + T.t0]}&gt; → 출력 ${esc(ket8(d.v))}</code></p>`;
     } else {
       top = `<p class="mform"><span class="k">회로</span><code id="c8">${T.g8.length ? T.g8.map(gName).join(' → ') : `|${'0'.repeat(nq)}&gt;에서 시작`}</code></p>`;
+      if (d14) {
+        const left = TG14[i].filter(([k]) => !f[k]);
+        top += `<p class="mform"><span class="k">남은 목표</span><code id="tg14">${left.length ? esc(left.map(([, t]) => t).join(' / ')) : '모두 만들었어요'}</code></p>`;
+      }
       if (d13) {
         const last = [...T.g8].reverse().find(g => /^[XH][012]$/.test(g));
         top += `<p class="mform"><span class="k">전체 행렬</span><code id="kr13">${last ? `${kron13(Number(last[1])).replace('H', last[0])} (8x8)` : '아직 없음'}</code></p>`;
@@ -3771,6 +3833,7 @@ footer p { margin: 0; }
       const wait = wait8();
       G2ALL.forEach(g => { $('g2' + g).disabled = wait; });
       $('g2Rule').textContent = wait ? '먼저 위에서 예측을 골라 주세요.'
+        : d14 ? '목표는 순서 상관없이 만들면 돼요. 지우기로 처음부터 다시 시작해요.'
         : d13 ? '2번에 H는 왼쪽 끝 자리예요.'
         : d12 ? (i === 0 ? 'CZ는 장비가 바로 아는 게이트예요.' : i === 3 ? 'CNOT(0→1)을 짝수 개 더 걸면 벨 상태 그대로예요.' : '측정 버튼으로 결과를 모아 보세요.')
         : d11 ? (i === 0 ? '벨 상태를 만든 뒤 "0번만 측정"을 눌러 보세요.' : i === 1 ? '되돌리기로 측정을 취소하면 다시 측정해 볼 수 있어요.' : 'CNOT 0→2는 0번이 제어, 2번이 타깃이에요.')
